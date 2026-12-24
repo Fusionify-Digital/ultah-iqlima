@@ -3,6 +3,7 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { Environment, Lightformer } from '@react-three/drei'
 import { Bloom, EffectComposer, Vignette } from '@react-three/postprocessing'
 import * as THREE from 'three'
+import { REDUCED_MOTION } from './shared.js'
 
 const { damp } = THREE.MathUtils
 
@@ -44,7 +45,9 @@ export function Fit({ width, children }) {
 }
 
 // Eases the camera in from further away, then drifts it gently with the pointer for parallax.
-export function CameraRig({ position, target = [0, 0, 0], strength = 0.35, introDistance = 2.5 }) {
+export function CameraRig({ position, target = [0, 0, 0], strength: drift = 0.35, introDistance: intro = 2.5 }) {
+  const strength = REDUCED_MOTION ? 0 : drift
+  const introDistance = REDUCED_MOTION ? 0 : intro
   const camera = useThree((s) => s.camera)
   const look = useMemo(() => new THREE.Vector3(...target), [])
   useLayoutEffect(() => {

@@ -1,4 +1,5 @@
 import { renderBirthdayEmail } from '../email/birthdayEmail.js'
+import { alreadySent } from '../email/alreadySent.js'
 import { sendEmail, siteUrl } from '../email/send.js'
 
 // Called by cron-job.org at 00:01 Asia/Jakarta on the birthday.
@@ -19,6 +20,10 @@ export async function GET(request) {
   const to = test ? process.env.TEST_EMAIL_TO || process.env.GMAIL_USER : process.env.BIRTHDAY_EMAIL_TO
   if (!to) {
     return Response.json({ sent: false, reason: 'Alamat email tujuan belum diatur' }, { status: 500 })
+  }
+
+  if (!test && (await alreadySent({ to, subject: email.subject }))) {
+    return Response.json({ sent: false, reason: 'Email tahun ini sudah terkirim' })
   }
 
   try {

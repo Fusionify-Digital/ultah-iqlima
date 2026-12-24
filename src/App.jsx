@@ -1,13 +1,22 @@
-import { useRef, useState } from 'react'
-import { AnimatePresence } from 'motion/react'
-import OpeningStage from './stages/OpeningStage.jsx'
-import CakeStage from './stages/CakeStage.jsx'
-import LetterStage from './stages/LetterStage.jsx'
+import { Suspense, lazy, useEffect, useRef, useState } from 'react'
+import { AnimatePresence, MotionConfig } from 'motion/react'
 import GateStage from './stages/GateStage.jsx'
-import MemoriesStage from './stages/MemoriesStage.jsx'
-import ReasonsStage from './stages/ReasonsStage.jsx'
 import MusicToggle from './components/MusicToggle.jsx'
 import { config } from './config.js'
+
+// Later stages load in the background while the gate is showing.
+const loaders = {
+  opening: () => import('./stages/OpeningStage.jsx'),
+  cake: () => import('./stages/CakeStage.jsx'),
+  memories: () => import('./stages/MemoriesStage.jsx'),
+  reasons: () => import('./stages/ReasonsStage.jsx'),
+  letter: () => import('./stages/LetterStage.jsx'),
+}
+const OpeningStage = lazy(loaders.opening)
+const CakeStage = lazy(loaders.cake)
+const MemoriesStage = lazy(loaders.memories)
+const ReasonsStage = lazy(loaders.reasons)
+const LetterStage = lazy(loaders.letter)
 
 export default function App() {
   const [stage, setStage] = useState(() =>
@@ -16,6 +25,11 @@ export default function App() {
   const audioRef = useRef(null)
   const [playing, setPlaying] = useState(false)
   const [audioAvailable, setAudioAvailable] = useState(true)
+
+  useEffect(() => {
+    const id = setTimeout(() => Object.values(loaders).forEach((load) => load().catch(() => {})), 800)
+    return () => clearTimeout(id)
+  }, [])
 
   // Must be called directly inside a user gesture, otherwise browsers block autoplay.
   const startMusic = () => {
@@ -33,31 +47,51 @@ export default function App() {
   }
 
   return (
-    <main className="app">
-      <audio
-        ref={audioRef}
-        src={config.music}
-        loop
-        preload="auto"
-        onPlay={() => setPlaying(true)}
-        onPause={() => setPlaying(false)}
-        onError={() => setAudioAvailable(false)}
-      />
+    <MotionConfig reducedMotion="user">
+      <main className="app">
+        <audio
+          ref={audioRef}
+          src={config.music}
+          loop
+          preload="none"
+          onPlay={() => setPlaying(true)}
+          onPause={() => setPlaying(false)}
+          onError={() => setAudioAvailable(false)}
+        />
 
-      <AnimatePresence mode="wait">
-        {stage === 'gate' && <GateStage key="gate" onStart={startMusic} onUnlock={() => setStage('opening')} />}
-        {stage === 'opening' && (
-          <OpeningStage key="opening" onStart={startMusic} onDone={() => setStage('cake')} />
+        <AnimatePresence mode="wait">
+          {stage === 'gate' && <GateStage key="gate" onStart={startMusic} onUnlock={() => setStage('opening')} />}
+          {stage === 'opening' && (
+            <Suspense key="opening" fallback={null}>
+              <OpeningStage onStart={startMusic} onDone={() => setStage('cake')} />
+            </Suspense>
+          )}
+          {stage === 'cake' && (
+            <Suspense key="cake" fallback={null}>
+              <CakeStage onNext={() => setStage('memories')} />
+            </Suspense>
+          )}
+          {stage === 'memories' && (
+            <Suspense key="memories" fallback={null}>
+              <MemoriesStage onNext={() => setStage('reasons')} />
+            </Suspense>
+          )}
+          {stage === 'reasons' && (
+            <Suspense key="reasons" fallback={null}>
+              <ReasonsStage onNext={() => setStage('letter')} />
+            </Suspense>
+          )}
+          {stage === 'letter' && (
+            <Suspense key="letter" fallback={null}>
+              <LetterStage onRestart={() => setStage('opening')} />
+            </Suspense>
+          )}
+        </AnimatePresence>
+
+        {stage !== 'gate' && stage !== 'opening' && audioAvailable && (
+          <MusicToggle playing={playing} onToggle={toggleMusic} />
         )}
-        {stage === 'cake' && <CakeStage key="cake" onNext={() => setStage('memories')} />}
-        {stage === 'memories' && <MemoriesStage key="memories" onNext={() => setStage('reasons')} />}
-        {stage === 'reasons' && <ReasonsStage key="reasons" onNext={() => setStage('letter')} />}
-        {stage === 'letter' && <LetterStage key="letter" onRestart={() => setStage('opening')} />}
-      </AnimatePresence>
-
-      {stage !== 'gate' && stage !== 'opening' && audioAvailable && (
-        <MusicToggle playing={playing} onToggle={toggleMusic} />
-      )}
-    </main>
+      </main>
+    </MotionConfig>
   )
 }

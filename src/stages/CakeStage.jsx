@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { Canvas } from '@react-three/fiber'
+import SafeCanvas from '../three/SafeCanvas.jsx'
 import { ContactShadows, PresentationControls, Sparkles } from '@react-three/drei'
 import Cake from '../three/Cake.jsx'
 import FloatingHearts from '../three/FloatingHearts.jsx'
 import FallingPetals from '../three/FallingPetals.jsx'
 import { Critter } from '../three/Critters.jsx'
+import FlatScene from '../components/FlatScene.jsx'
 import AnimatedText from '../components/AnimatedText.jsx'
 import { stageMotion } from '../components/stageMotion.js'
 import { CameraRig, Fit, SceneEffects, SceneLights, canvasProps } from '../three/SceneBase.jsx'
@@ -20,7 +21,14 @@ const CAMERA = [0, 2.6, 8.4]
 const CAMERA_WIDE = [0, 3, 10.6]
 const digits = String(birthday.age)
 
-function MicPanel({ mic, litCount }) {
+function MicPanel({ mic, litCount, flat, onBlowOne }) {
+  // Tapping candles needs a pointer and 3D, so keyboard users get a button (visible on focus).
+  const blowButton = (
+    <button type="button" className={`link-btn link-btn--light${flat ? '' : ' focus-only'}`} onClick={onBlowOne}>
+      Tiup satu lilin ({litCount} masih menyala)
+    </button>
+  )
+
   if (mic.status === 'listening') {
     return (
       <div className="mic-panel">
@@ -28,6 +36,7 @@ function MicPanel({ mic, litCount }) {
           <div className="mic-meter__fill" style={{ transform: `scaleX(${mic.level})` }} />
         </div>
         <p className="hint">Tiup ke arah mikrofon... {litCount} lilin masih menyala</p>
+        {blowButton}
       </div>
     )
   }
@@ -46,14 +55,16 @@ function MicPanel({ mic, litCount }) {
       <p className="hint">
         {mic.status === 'denied' && 'Akses mikrofon ditolak. '}
         {mic.status === 'unsupported' && 'Mikrofon tidak didukung di browser ini. '}
-        Atau ketuk lilinnya satu per satu.
+        {flat ? 'Atau pakai tombol di bawah ini.' : 'Atau ketuk lilinnya satu per satu.'}
       </p>
+      {blowButton}
     </div>
   )
 }
 
 export default function CakeStage({ onNext }) {
   const [lit, setLit] = useState(() => Array(digits.length + config.candles).fill(true))
+  const [flat, setFlat] = useState(false)
   const litCount = lit.filter(Boolean).length
   const allOut = litCount === 0
 
@@ -97,7 +108,7 @@ export default function CakeStage({ onNext }) {
   return (
     <motion.section className="stage" {...stageMotion} onPointerDown={tapFirework}>
       <div className="stage__canvas">
-        <Canvas camera={{ position: CAMERA, fov: 38 }} {...canvasProps}>
+        <SafeCanvas camera={{ position: CAMERA, fov: 38 }} {...canvasProps} fallback={<FlatScene>🎂</FlatScene>} onFail={() => setFlat(true)}>
           <CameraRig position={allOut ? CAMERA_WIDE : CAMERA} target={[0, 0.2, 0]} strength={0.3} />
           <SceneLights />
           <Fit width={5.9}>
@@ -139,7 +150,7 @@ export default function CakeStage({ onNext }) {
           {allOut && <FloatingHearts count={18} z={-4} speed={1.4} />}
           {allOut && <FallingPetals count={45} width={12} height={9} z={-0.5} />}
           <SceneEffects bloom={1.1} />
-        </Canvas>
+        </SafeCanvas>
       </div>
 
       <div className="stage__overlay">
@@ -179,7 +190,7 @@ export default function CakeStage({ onNext }) {
               animate={{ opacity: 1, transition: { delay: 0.9 } }}
               exit={{ opacity: 0 }}
             >
-              <MicPanel mic={mic} litCount={litCount} />
+              <MicPanel mic={mic} litCount={litCount} flat={flat} onBlowOne={blowRandom} />
             </motion.div>
           ) : (
             <motion.div key="next" className="stage__bottom">

@@ -1,8 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
+import { Suspense, lazy, useEffect, useRef, useState } from 'react'
 import { motion, useAnimate } from 'motion/react'
-import SoftBackdrop from '../three/SoftBackdrop.jsx'
 import { stageMotion } from '../components/stageMotion.js'
 import { config } from '../config.js'
+
+// three.js is heavy, so the gate shows up first and the 3D backdrop follows.
+const SoftBackdrop = lazy(() => import('../three/SoftBackdrop.jsx').catch(() => ({ default: () => null })))
 
 const ease = [0.22, 1, 0.36, 1]
 const fadeUp = (delay) => ({
@@ -83,7 +85,9 @@ export default function GateStage({ onStart, onUnlock }) {
 
   return (
     <motion.section className="stage" {...stageMotion}>
-      <SoftBackdrop hearts={14} petals={36} />
+      <Suspense fallback={null}>
+        <SoftBackdrop hearts={14} petals={36} />
+      </Suspense>
 
       <div className="gate">
         <motion.div {...fadeUp(0.2)}>

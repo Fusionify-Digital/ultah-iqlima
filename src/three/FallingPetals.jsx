@@ -2,6 +2,7 @@ import { useLayoutEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { getRosePetal } from './flowerGeometry.js'
+import { AMBIENT_SPEED } from './shared.js'
 
 const PALETTE = ['#ff7096', '#ffb3c7', '#ffffff', '#ffd6e0', '#e8457a', '#fff3f5']
 
@@ -34,8 +35,9 @@ export default function FallingPetals({ count = 40, width = 14, height = 10, dep
     ref.current.instanceColor.needsUpdate = true
   }, [petals])
 
-  useFrame((state, delta) => {
-    const t = state.clock.elapsedTime
+  useFrame((state, frameDelta) => {
+    const delta = frameDelta * AMBIENT_SPEED
+    const t = state.clock.elapsedTime * AMBIENT_SPEED
     const half = height / 2
     petals.forEach((p, i) => {
       const swing = Math.sin(t * p.rock + p.phase)

@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { motion } from 'motion/react'
-import { Canvas } from '@react-three/fiber'
+import SafeCanvas from '../three/SafeCanvas.jsx'
 import { ContactShadows, PresentationControls, Sparkles } from '@react-three/drei'
 import GiftBox from '../three/GiftBox.jsx'
 import FloatingHearts from '../three/FloatingHearts.jsx'
 import { Critter } from '../three/Critters.jsx'
 import { CameraRig, Fit, SceneEffects, SceneLights, canvasProps } from '../three/SceneBase.jsx'
+import FlatScene from '../components/FlatScene.jsx'
 import AnimatedText from '../components/AnimatedText.jsx'
 import { stageMotion } from '../components/stageMotion.js'
 import { firework } from '../lib/celebrate.js'
@@ -23,6 +24,7 @@ const CAMERA = [0, 1.4, 7.4]
 
 export default function OpeningStage({ onStart, onDone }) {
   const [opened, setOpened] = useState(false)
+  const [flat, setFlat] = useState(false)
   const timer = useRef(null)
 
   useEffect(() => () => clearTimeout(timer.current), [])
@@ -37,7 +39,7 @@ export default function OpeningStage({ onStart, onDone }) {
   return (
     <motion.section className="stage" {...stageMotion}>
       <div className="stage__canvas">
-        <Canvas camera={{ position: CAMERA, fov: 40 }} {...canvasProps}>
+        <SafeCanvas camera={{ position: CAMERA, fov: 40 }} {...canvasProps} fallback={<FlatScene>🎁</FlatScene>} onFail={() => setFlat(true)}>
           <CameraRig position={CAMERA} />
           <SceneLights />
           <Fit width={4.3}>
@@ -79,7 +81,7 @@ export default function OpeningStage({ onStart, onDone }) {
           <FloatingHearts count={22} z={-4} speed={opened ? 3.5 : 1} />
           <Sparkles count={110} scale={[14, 8, 8]} size={2.4} speed={0.3} color="#ff8fab" opacity={0.8} />
           <SceneEffects />
-        </Canvas>
+        </SafeCanvas>
       </div>
 
       <div className="stage__overlay stage__overlay--opening">
@@ -106,9 +108,11 @@ export default function OpeningStage({ onStart, onDone }) {
           >
             {config.opening.button}
           </motion.button>
-          <motion.p className="hint" {...fadeUp(1.9)}>
-            atau ketuk kadonya langsung. Kucing &amp; kelincinya juga bisa diajak main
-          </motion.p>
+          {!flat && (
+            <motion.p className="hint" {...fadeUp(1.9)}>
+              atau ketuk kadonya langsung. Kucing &amp; kelincinya juga bisa diajak main
+            </motion.p>
+          )}
         </motion.div>
       </div>
 

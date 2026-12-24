@@ -35,6 +35,21 @@ const WISHES = [
   'Semoga kamu selalu dipertemukan dengan kesempatan-kesempatan baik.',
   'Semoga setiap pagi kamu bangun dengan hati yang ringan.',
   'Semoga semua yang kamu sayangi selalu ada di dekatmu.',
+  'Semoga langkah kecilmu hari ini membawamu ke tempat yang indah.',
+  'Semoga kamu selalu punya waktu untuk hal-hal yang kamu suka.',
+  'Semoga kabar baik selalu datang di saat kamu paling membutuhkannya.',
+  'Semoga kamu selalu punya tempat pulang yang hangat.',
+  'Semoga kebaikan yang kamu beri kembali kepadamu berkali-kali lipat.',
+  'Semoga kamu makin percaya sama pilihan-pilihanmu sendiri.',
+  'Semoga tidurmu selalu nyenyak dan mimpimu selalu manis.',
+  'Semoga kamu selalu menemukan hal indah di hari yang biasa saja.',
+  'Semoga kenangan baikmu bertambah banyak setiap tahunnya.',
+  'Semoga kamu selalu merasa cukup, dan selalu merasa dicintai.',
+]
+
+const wishCards = [
+  ...WISHES.slice(0, age - 1),
+  `Dan semoga, di umur ${age} ini, kamu bahagia dengan caramu sendiri, Iqlima.`,
 ]
 
 export const config = {
@@ -120,15 +135,12 @@ export const config = {
   },
 
   reasons: {
-    eyebrow: `${age} harapan`,
+    eyebrow: `${wishCards.length} harapan`,
     title: `Untuk umurmu yang ke-${age}`,
     hint: 'Geser kartunya, atau ketuk tombol di bawah',
     next: 'Ada surat buat kamu',
     end: 'dan semua hal baik lainnya',
-    items: [
-      ...WISHES.slice(0, age - 1),
-      `Dan semoga, di umur ${age} ini, kamu bahagia dengan caramu sendiri, Iqlima.`,
-    ],
+    items: wishCards,
   },
 
   letter: {

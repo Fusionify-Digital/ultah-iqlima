@@ -2,6 +2,7 @@ import { useLayoutEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { getHeartGeometry } from './heartGeometry.js'
+import { AMBIENT_SPEED } from './shared.js'
 
 const PALETTE = ['#ff6f91', '#ffb3c7', '#ffffff', '#ff8fab', '#ffd6e0']
 
@@ -31,8 +32,9 @@ export default function FloatingHearts({ count = 20, width = 14, height = 10, de
     ref.current.instanceColor.needsUpdate = true
   }, [hearts])
 
-  useFrame((state, delta) => {
-    const t = state.clock.elapsedTime
+  useFrame((state, frameDelta) => {
+    const delta = frameDelta * AMBIENT_SPEED
+    const t = state.clock.elapsedTime * AMBIENT_SPEED
     const top = height / 2
     hearts.forEach((h, i) => {
       h.y += h.rise * delta * speed

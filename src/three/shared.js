@@ -1,5 +1,11 @@
 import * as THREE from 'three'
 
+export const REDUCED_MOTION =
+  typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+// Ambient drift (petals, hearts) slows right down for people who prefer less motion.
+export const AMBIENT_SPEED = REDUCED_MOTION ? 0.2 : 1
+
 const materials = new Map()
 
 // Any `sheen` or `clearcoat` option switches to MeshPhysicalMaterial (velvet petals, fur, glossy icing).

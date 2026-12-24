@@ -70,11 +70,19 @@ function Letter({ onRestart }) {
   const segments = useMemo(() => [greeting, ...paragraphs], [greeting, paragraphs])
   const { count, done, skip } = useTypewriter(segments)
   const bodyRef = useRef(null)
+  const skipped = useRef(false)
 
   useEffect(() => {
+    // Follow the typing, but stay put after a skip so the letter can be read from where they were.
+    if (skipped.current) return
     const el = bodyRef.current
     if (el && el.scrollHeight > el.clientHeight) el.scrollTop = el.scrollHeight
   }, [count, done])
+
+  const showAll = () => {
+    skipped.current = true
+    skip()
+  }
 
   let offset = 0
   const visible = segments.map((s) => {
@@ -92,7 +100,7 @@ function Letter({ onRestart }) {
       animate={{ opacity: 1, y: 0, scale: 1, rotateX: 0 }}
       transition={{ duration: 1.1, ease }}
     >
-      <div className="letter__body" ref={bodyRef} onClick={done ? undefined : skip}>
+      <div className="letter__body" ref={bodyRef} onClick={done ? undefined : showAll}>
         <p className="letter__greeting">
           {greet.text}
           {greet.typing && <span className="caret" />}
@@ -152,7 +160,7 @@ function Letter({ onRestart }) {
             Ulangi dari awal
           </motion.button>
         ) : (
-          <button type="button" className="link-btn" onClick={skip}>
+          <button type="button" className="link-btn" onClick={showAll}>
             Tampilkan semua
           </button>
         )}

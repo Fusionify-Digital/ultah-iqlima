@@ -88,6 +88,8 @@ Buat cronjob baru:
 - **Schedule**: pilih *Custom*, zona waktu **Asia/Jakarta**, menit `1`, jam `0`, tanggal `27`, bulan `Juli`
 - **Advanced → Headers**: `Authorization` = `Bearer ISI_CRON_SECRET`
 
+Kalau dipanggil lebih dari sekali di hari itu, emailnya tidak dikirim dobel: fungsinya memeriksa dulu folder Terkirim di Gmail lewat IMAP (memakai App Password yang sama).
+
 Tombol *Test run* di cron-job.org aman dipakai. Di luar 27 Juli, fungsinya hanya membalas "bukan hari ulang tahunnya" tanpa mengirim apa pun.
 
 ## Deploy
