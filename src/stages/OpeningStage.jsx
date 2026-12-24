@@ -36,7 +36,7 @@ export default function OpeningStage({ onStart, onDone }) {
     if (opened) return
     setOpened(true)
     onStart()
-    timer.current = setTimeout(onDone, 3800)
+    timer.current = setTimeout(onDone, 5000)
   }
 
   return (
@@ -127,7 +127,7 @@ export default function OpeningStage({ onStart, onDone }) {
           className="flash"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ duration: 1.3, delay: 2.4, ease: 'easeIn' }}
+          transition={{ duration: 1.3, delay: 3.6, ease: 'easeIn' }}
         />
       )}
     </motion.section>

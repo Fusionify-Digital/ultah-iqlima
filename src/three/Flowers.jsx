@@ -106,6 +106,7 @@ export function Bouquet(props) {
           ...f,
           length: end.length(),
           mid: end.clone().multiplyScalar(0.5),
+          tail: dir.clone().multiplyScalar(-0.14),
           quaternion: new THREE.Quaternion().setFromUnitVectors(UP, dir),
         }
       }),
@@ -121,6 +122,7 @@ export function Bouquet(props) {
       {stems.map((s, i) => (
         <group key={i}>
           <mesh geometry={unitCylinder} material={stem} position={s.mid} quaternion={s.quaternion} scale={[0.018, s.length, 0.018]} />
+          <mesh geometry={unitCylinder} material={stem} position={s.tail} quaternion={s.quaternion} scale={[0.018, 0.3, 0.018]} />
           <group position={s.head} quaternion={s.quaternion}>
             {s.type === 'rose' ? <RoseHead color={s.color} scale={0.8} /> : <LilyHead tint={s.tint} scale={0.8} />}
           </group>

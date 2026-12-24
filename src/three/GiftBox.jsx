@@ -4,15 +4,18 @@ import { RoundedBox, Sparkles, useCursor } from '@react-three/drei'
 import * as THREE from 'three'
 import { Bouquet } from './Flowers.jsx'
 import { SatinBow } from './SatinBow.jsx'
+import { getBoxWalls, getTissue } from './openBox.js'
 import { getMaterial, springStep } from './shared.js'
 import { getBump, getWrappingPaper } from './textures.js'
 
-const { damp } = THREE.MathUtils
+const { damp, lerp, smoothstep } = THREE.MathUtils
 
 const GRAVITY = 9.8
 const LID_REST_Y = -0.65 + 0.175
 const LAUNCH_AT = 0.2
 const BOUQUET_AT = 0.4
+const BOUQUET_INSIDE = -0.1
+const BOUQUET_OUT = 1.05
 
 function Ribbon({ size, radius = 0.06 }) {
   return (
@@ -34,7 +37,8 @@ export default function GiftBox({ opened, onOpen }) {
   const bouquet = useRef()
   const openedAt = useRef(null)
   const lidState = useRef({ launched: false, resting: false, vel: new THREE.Vector3(), spin: new THREE.Vector3() })
-  const bouquetSpring = useRef({ y: { v: 0 }, s: { v: 0 } })
+  const bouquetSpring = useRef({ v: 0 })
+  const bouquetY = useRef(BOUQUET_INSIDE)
   const [hovered, setHovered] = useState(false)
   useCursor(hovered && !opened)
 
@@ -53,13 +57,17 @@ export default function GiftBox({ opened, onOpen }) {
       return
     }
 
-    openedAt.current ??= t
+    if (openedAt.current === null) {
+      openedAt.current = t
+      // The box looks the same every quarter turn, so drop the extra turns: the bouquet always
+      // faces the camera and the lid always lands behind.
+      g.rotation.y -= Math.round(g.rotation.y / (Math.PI / 2)) * (Math.PI / 2)
+    }
     const since = t - openedAt.current
 
     g.position.y = damp(g.position.y, 0, 6, dt)
     g.rotation.z = damp(g.rotation.z, 0, 8, dt)
-    const facing = Math.round(g.rotation.y / (Math.PI / 2)) * (Math.PI / 2)
-    g.rotation.y = damp(g.rotation.y, facing, 5, dt)
+    g.rotation.y = damp(g.rotation.y, 0, 5, dt)
     g.scale.setScalar(damp(g.scale.x, 1, 8, dt))
 
     // Anticipation squash before the lid pops.
@@ -96,10 +104,15 @@ export default function GiftBox({ opened, onOpen }) {
     innerLight.current.intensity = damp(innerLight.current.intensity, since > LAUNCH_AT ? 6 : 0, 2, dt)
 
     const b = bouquet.current
-    const sp = bouquetSpring.current
-    const active = since > BOUQUET_AT
-    b.position.y = springStep(b.position.y, active ? 0.3 : -0.5, sp.y, dt, 90, 9)
-    b.scale.setScalar(Math.max(0.001, springStep(b.scale.x, active ? 1.3 : 0.001, sp.s, dt, 110, 10)))
+    if (since > BOUQUET_AT) {
+      bouquetY.current = springStep(bouquetY.current, BOUQUET_OUT, bouquetSpring.current, dt, 34, 7.5)
+    }
+    // It stays narrow until it clears the rim, then blooms to full size and hovers.
+    const out = smoothstep(bouquetY.current, BOUQUET_INSIDE, BOUQUET_OUT * 0.85)
+    b.visible = since > BOUQUET_AT
+    b.position.y = bouquetY.current + Math.sin(t * 1.6) * 0.035 * out
+    b.scale.setScalar(lerp(0.2, 1.1, out))
+    b.rotation.z = Math.sin(t * 1.1) * 0.03 * out
     b.rotation.y = Math.sin(t * 0.7) * 0.12
   })
 
@@ -117,19 +130,25 @@ export default function GiftBox({ opened, onOpen }) {
       onPointerOut={() => setHovered(false)}
     >
       <group ref={body}>
-        <RoundedBox args={[1.6, 1.3, 1.6]} radius={0.17} smoothness={8}>
+        <mesh geometry={getBoxWalls()}>
           <meshPhysicalMaterial map={getWrappingPaper('#ffa9c4', '#ffd3e0')} bumpMap={getBump('grain')} bumpScale={0.25} roughness={0.5} sheen={0.5} sheenColor="#ffffff" sheenRoughness={0.5} />
-        </RoundedBox>
-        <Ribbon size={[0.32, 1.32, 1.64]} radius={0.15} />
-        <Ribbon size={[1.64, 1.32, 0.32]} radius={0.15} />
+        </mesh>
+        <mesh geometry={getTissue()} material={getMaterial('#fff4f8', { side: THREE.DoubleSide, roughness: 0.75, sheen: 0.6, sheenColor: '#ffd6e4' })} />
+        {[0, 1, 2, 3].map((i) => (
+          <group key={i} rotation={[0, (i * Math.PI) / 2, 0]}>
+            <group position={[0, 0, 0.77]}>
+              <Ribbon size={[0.32, 1.33, 0.12]} radius={0.055} />
+            </group>
+          </group>
+        ))}
       </group>
 
-      <mesh ref={glow} position={[0, 0.4, 0]} scale={0.001}>
+      <mesh ref={glow} position={[0, 0.3, 0]} scale={0.001}>
         <sphereGeometry args={[0.55, 32, 32]} />
         <meshBasicMaterial color="#fffafc" toneMapped={false} />
       </mesh>
       <pointLight ref={innerLight} position={[0, 2, 1.6]} intensity={0} color="#ffe0e8" distance={6} />
-      <group ref={bouquet} position={[0, -0.5, 0]} scale={0.001}>
+      <group ref={bouquet} visible={false} position={[0, BOUQUET_INSIDE, 0]} scale={0.2}>
         <Bouquet />
       </group>
       {opened && <Sparkles count={50} scale={[2.4, 4, 2.4]} position={[0, 2, 0]} size={5} speed={0.7} color="#ff8fab" />}
