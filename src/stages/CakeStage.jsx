@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import SafeCanvas from '../three/SafeCanvas.jsx'
-import { ContactShadows, PresentationControls, Sparkles } from '@react-three/drei'
+import { PresentationControls, Sparkles } from '@react-three/drei'
+import CloudFloor from '../three/CloudFloor.jsx'
+import Shadows from '../three/Shadows.jsx'
 import Cake from '../three/Cake.jsx'
 import FloatingHearts from '../three/FloatingHearts.jsx'
 import FallingPetals from '../three/FallingPetals.jsx'
@@ -9,7 +11,7 @@ import { Critter } from '../three/Critters.jsx'
 import FlatScene from '../components/FlatScene.jsx'
 import AnimatedText from '../components/AnimatedText.jsx'
 import { stageMotion } from '../components/stageMotion.js'
-import { CameraRig, Fit, SceneEffects, SceneLights, canvasProps } from '../three/SceneBase.jsx'
+import { CameraRig, Fit, SceneLights, canvasProps } from '../three/SceneBase.jsx'
 import { useBlowDetector } from '../hooks/useBlowDetector.js'
 import { celebrate, firework } from '../lib/celebrate.js'
 import WishPanel from '../components/WishPanel.jsx'
@@ -17,8 +19,8 @@ import { birthday, config } from '../config.js'
 
 const ease = [0.22, 1, 0.36, 1]
 const GROUND = -0.95
-const CAMERA = [0, 2.6, 8.4]
-const CAMERA_WIDE = [0, 3, 10.6]
+const CAMERA = [0, 2.7, 9.6]
+const CAMERA_WIDE = [0, 3, 12.4]
 const digits = String(birthday.age)
 
 function MicPanel({ mic, litCount, flat, onBlowOne }) {
@@ -109,47 +111,48 @@ export default function CakeStage({ onNext }) {
     <motion.section className="stage" {...stageMotion} onPointerDown={tapFirework}>
       <div className="stage__canvas">
         <SafeCanvas camera={{ position: CAMERA, fov: 38 }} {...canvasProps} fallback={<FlatScene>🎂</FlatScene>} onFail={() => setFlat(true)}>
-          <CameraRig position={allOut ? CAMERA_WIDE : CAMERA} target={[0, 0.2, 0]} strength={0.3} />
+          <CameraRig position={allOut ? CAMERA_WIDE : CAMERA} target={[0, allOut ? 0.25 : 0.6, 0]} strength={0.3} />
           <SceneLights />
           <Fit width={5.9}>
-            <PresentationControls
-              global={false}
-              snap
-              polar={[-0.15, 0.25]}
-              azimuth={[-Math.PI / 3, Math.PI / 3]}
-              config={{ mass: 1, tension: 170, friction: 26 }}
-            >
-              <Cake digits={digits} lit={lit} onBlow={blowAt} position={[0, GROUND, 0]} />
-            </PresentationControls>
-            <Critter
-              kind="cat"
-              lines={config.critters.cat}
-              secret={config.critters.secret.cat}
-              onSecret={firework}
-              excited={allOut}
-              lookAt={0.35}
-              position={[-2.15, GROUND, 1.35]}
-              rotation={[0, 0.4, 0]}
-              scale={0.78}
-            />
-            <Critter
-              kind="bunny"
-              lines={config.critters.bunny}
-              secret={config.critters.secret.bunny}
-              onSecret={firework}
-              excited={allOut}
-              lookAt={-0.35}
-              position={[2.15, GROUND, 1.35]}
-              rotation={[0, -0.4, 0]}
-              scale={0.78}
-            />
-            <ContactShadows position={[0, GROUND - 0.01, 0]} opacity={0.35} scale={9} blur={2.6} far={3} color="#c2185b" />
+            <Shadows>
+              <PresentationControls
+                global={false}
+                snap
+                polar={[-0.15, 0.25]}
+                azimuth={[-Math.PI / 3, Math.PI / 3]}
+                config={{ mass: 1, tension: 170, friction: 26 }}
+              >
+                <Cake digits={digits} lit={lit} onBlow={blowAt} position={[0, GROUND, 0]} />
+              </PresentationControls>
+              <Critter
+                kind="cat"
+                lines={config.critters.cat}
+                secret={config.critters.secret.cat}
+                onSecret={firework}
+                excited={allOut}
+                lookAt={0.35}
+                position={[-2.15, GROUND, 1.35]}
+                rotation={[0, 0.4, 0]}
+                scale={0.78}
+              />
+              <Critter
+                kind="bunny"
+                lines={config.critters.bunny}
+                secret={config.critters.secret.bunny}
+                onSecret={firework}
+                excited={allOut}
+                lookAt={-0.35}
+                position={[2.15, GROUND, 1.35]}
+                rotation={[0, -0.4, 0]}
+                scale={0.78}
+              />
+              <CloudFloor radius={2.9} depth={2.3} position={[0, GROUND, 0]} />
+            </Shadows>
           </Fit>
           <Sparkles count={70} scale={[12, 7, 8]} size={2} speed={0.3} color="#ff8fab" opacity={0.7} />
           {allOut && <Sparkles count={90} scale={[10, 6, 6]} size={3.5} speed={0.45} color="#f3c26b" />}
           {allOut && <FloatingHearts count={18} z={-4} speed={1.4} />}
           {allOut && <FallingPetals count={45} width={12} height={9} z={-0.5} />}
-          <SceneEffects bloom={1.1} />
         </SafeCanvas>
       </div>
 
@@ -165,7 +168,7 @@ export default function CakeStage({ onNext }) {
             >
               <p className="eyebrow">{config.cake.eyebrow}</p>
               <h2 className="display display--md">
-                {config.cake.title}, <em>{config.name}</em>
+                {config.cake.title}
               </h2>
             </motion.div>
           ) : (

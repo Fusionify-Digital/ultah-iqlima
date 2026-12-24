@@ -1,6 +1,7 @@
 import { Suspense, lazy, useEffect, useRef, useState } from 'react'
 import { AnimatePresence, MotionConfig } from 'motion/react'
 import GateStage from './stages/GateStage.jsx'
+import DreamSky from './components/DreamSky.jsx'
 import MusicToggle from './components/MusicToggle.jsx'
 import { config } from './config.js'
 
@@ -49,6 +50,7 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <main className="app">
+        <DreamSky stage={stage} />
         <audio
           ref={audioRef}
           src={config.music}

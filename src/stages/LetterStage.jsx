@@ -1,26 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { useThree } from '@react-three/fiber'
 import SoftBackdrop from '../three/SoftBackdrop.jsx'
-import { Critter } from '../three/Critters.jsx'
+import { Snuggle } from '../three/Critters.jsx'
 import { useTypewriter } from '../hooks/useTypewriter.js'
 import { stageMotion } from '../components/stageMotion.js'
+import BowIcon from '../components/BowIcon.jsx'
 import { config } from '../config.js'
 
 const ease = [0.22, 1, 0.36, 1]
-
-function PeekingCritters() {
-  const { width, height, aspect } = useThree((s) => s.viewport)
-  if (aspect < 0.9) return null
-  const x = width / 2 - 1.1
-  const y = -height / 2 - 0.25
-  return (
-    <>
-      <Critter kind="cat" interactive={false} lookAt={0.5} position={[-x, y, 1]} rotation={[0.15, 0.45, 0]} scale={1.15} />
-      <Critter kind="bunny" interactive={false} lookAt={-0.5} position={[x, y, 1]} rotation={[0.15, -0.45, 0]} scale={1.15} />
-    </>
-  )
-}
 
 function Envelope({ open, onOpen }) {
   return (
@@ -100,6 +87,7 @@ function Letter({ onRestart }) {
       animate={{ opacity: 1, y: 0, scale: 1, rotateX: 0 }}
       transition={{ duration: 1.1, ease }}
     >
+      <BowIcon className="letter__bow" />
       <div className="letter__body" ref={bodyRef} onClick={done ? undefined : showAll}>
         <p className="letter__greeting">
           {greet.text}
@@ -184,7 +172,7 @@ export default function LetterStage({ onRestart }) {
   return (
     <motion.section className="stage stage--letter" {...stageMotion}>
       <SoftBackdrop>
-        <PeekingCritters />
+        <Snuggle />
       </SoftBackdrop>
 
       <div className="letter-wrap">

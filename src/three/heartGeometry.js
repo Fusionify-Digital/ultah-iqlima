@@ -15,11 +15,11 @@ export function getHeartGeometry() {
   s.bezierCurveTo(0.35, 0, 0.25, 0.25, 0.25, 0.25)
 
   const geometry = new THREE.ExtrudeGeometry(s, {
-    depth: 0.18,
+    depth: 0.06,
     bevelEnabled: true,
-    bevelSegments: 5,
-    bevelSize: 0.07,
-    bevelThickness: 0.07,
+    bevelSegments: 12,
+    bevelSize: 0.13,
+    bevelThickness: 0.2,
     curveSegments: 24,
   })
   geometry.center()

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { AnimatePresence, motion, useMotionValue, useTransform } from 'motion/react'
 import SoftBackdrop from '../three/SoftBackdrop.jsx'
 import { stageMotion } from '../components/stageMotion.js'
+import BowIcon from '../components/BowIcon.jsx'
 import { config } from '../config.js'
 
 const ease = [0.22, 1, 0.36, 1]
@@ -39,11 +40,8 @@ function ReasonCard({ text, number, depth, motionCustom, onSwipe }) {
       whileDrag={{ scale: 1.03, cursor: 'grabbing' }}
       aria-hidden={!top}
     >
-      <span className="reason-card__number">{String(number).padStart(2, '0')}</span>
+      <BowIcon />
       <p className="reason-card__text">{text}</p>
-      <span className="reason-card__heart" aria-hidden="true">
-        ♡
-      </span>
     </motion.article>
   )
 }

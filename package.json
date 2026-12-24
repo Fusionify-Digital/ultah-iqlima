@@ -13,7 +13,6 @@
   "dependencies": {
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.1",
-    "@react-three/postprocessing": "^3.2.0",
     "canvas-confetti": "^1.9.4",
     "imapflow": "^2.15.2",
     "motion": "^14.1.0",

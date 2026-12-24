@@ -4,7 +4,7 @@ import * as THREE from 'three'
 import { getRosePetal } from './flowerGeometry.js'
 import { AMBIENT_SPEED } from './shared.js'
 
-const PALETTE = ['#ff7096', '#ffb3c7', '#ffffff', '#ffd6e0', '#e8457a', '#fff3f5']
+const PALETTE = ['#ffb3cb', '#ffd0de', '#ffffff', '#ffe0ea', '#ffc2d6', '#f0e4ff']
 
 // Petals rock side to side and glide rather than spinning at a constant rate,
 // and fall slower while lying flat (more air resistance).

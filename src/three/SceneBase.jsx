@@ -1,33 +1,42 @@
 import { useLayoutEffect, useMemo } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { Environment, Lightformer } from '@react-three/drei'
-import { Bloom, EffectComposer, Vignette } from '@react-three/postprocessing'
 import * as THREE from 'three'
-import { REDUCED_MOTION } from './shared.js'
+import { LOW_POWER, REDUCED_MOTION } from './shared.js'
 
 const { damp } = THREE.MathUtils
 
-export const BACKGROUND = '#ffe8ef'
-
-// Phone GPUs flicker with the postprocessing render targets, so touch devices skip them.
-export const LOW_POWER =
-  typeof window !== 'undefined' && window.matchMedia('(pointer: coarse), (max-width: 768px)').matches
-
 // offsetSize ignores the CSS scale of stage transitions, which would otherwise
 // resize the canvas (and its render targets) on every animation frame.
+// Neutral tone mapping keeps pastels true and only rolls off the brightest highlights.
+// The canvas stays transparent so the DreamSky shows through.
 export const canvasProps = {
-  dpr: LOW_POWER ? [1, 1.5] : [1, 2],
+  gl: { toneMapping: THREE.NeutralToneMapping, toneMappingExposure: 1.14 },
+  shadows: 'percentage',
+  dpr: LOW_POWER ? [1, 1.5] : [1, 1.75],
   resize: { offsetSize: true },
 }
 
 export function SceneLights() {
   return (
     <>
-      <color attach="background" args={[BACKGROUND]} />
-      <fog attach="fog" args={[BACKGROUND, 10, 24]} />
-      <ambientLight intensity={0.55} color="#fff0f4" />
-      <spotLight position={[4, 8, 6]} angle={0.45} penumbra={1} intensity={70} color="#fff6f0" />
-      <pointLight position={[-5, 2, -2]} intensity={18} color="#ff9ab3" />
+      <fog attach="fog" args={['#ffeaf1', 12, 28]} />
+      <hemisphereLight args={['#ffffff', '#ffdfe8', 1.75]} />
+      <directionalLight
+        castShadow
+        position={[3.5, 7, 5]}
+        intensity={2.15}
+        color="#fff1e6"
+        shadow-mapSize={[1024, 1024]}
+        shadow-radius={5}
+        shadow-bias={-0.0004}
+        shadow-normalBias={0.03}
+      >
+        <orthographicCamera attach="shadow-camera" args={[-5, 5, 5, -5, 1, 20]} />
+      </directionalLight>
+      {/* Rim light from behind, so fur and petals glow at the edges. */}
+      <directionalLight position={[-3, 4, -6]} intensity={1.3} color="#ffd9e6" />
+      <directionalLight position={[-5, 3, 2]} intensity={0.45} color="#e9dcff" />
       <Environment resolution={256}>
         <Lightformer form="rect" intensity={2.4} position={[0, 5, -6]} scale={[10, 4, 1]} color="#ffffff" />
         <Lightformer form="circle" intensity={2.6} position={[-6, 1, 2]} scale={3} color="#ffc2d1" />
@@ -62,14 +71,4 @@ export function CameraRig({ position, target = [0, 0, 0], strength: drift = 0.35
     cam.lookAt(look)
   })
   return null
-}
-
-export function SceneEffects({ bloom = 0.9 }) {
-  if (LOW_POWER) return null
-  return (
-    <EffectComposer>
-      <Bloom mipmapBlur luminanceThreshold={1} luminanceSmoothing={0.15} intensity={bloom} />
-      <Vignette offset={0.35} darkness={0.28} />
-    </EffectComposer>
-  )
 }

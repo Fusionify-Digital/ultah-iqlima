@@ -1,4 +1,8 @@
 import * as THREE from 'three'
+import { getBump } from './textures.js'
+
+export const LOW_POWER =
+  typeof window !== 'undefined' && window.matchMedia('(pointer: coarse), (max-width: 768px)').matches
 
 export const REDUCED_MOTION =
   typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -20,11 +24,14 @@ export function getMaterial(color, options = {}) {
     sheenRoughness = 0.6,
     clearcoat = 0,
     clearcoatRoughness = 0.2,
+    bump = null,
+    bumpScale = 1,
   } = options
-  const key = [color, roughness, metalness, side, vertexColors, sheen, sheenColor, sheenRoughness, clearcoat, clearcoatRoughness].join('|')
+  const key = [color, roughness, metalness, side, vertexColors, sheen, sheenColor, sheenRoughness, clearcoat, clearcoatRoughness, bump, bumpScale].join('|')
 
   if (!materials.has(key)) {
     const base = { color, roughness, metalness, side, vertexColors }
+    if (bump) Object.assign(base, { bumpMap: getBump(bump), bumpScale })
     const physical = sheen > 0 || clearcoat > 0
     materials.set(
       key,

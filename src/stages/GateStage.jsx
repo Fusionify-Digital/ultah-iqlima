@@ -4,6 +4,7 @@ import { stageMotion } from '../components/stageMotion.js'
 import { config } from '../config.js'
 
 // three.js is heavy, so the gate shows up first and the 3D backdrop follows.
+const Snuggle = lazy(() => import('../three/Critters.jsx').then((m) => ({ default: m.Snuggle })))
 const SoftBackdrop = lazy(() => import('../three/SoftBackdrop.jsx').catch(() => ({ default: () => null })))
 
 const ease = [0.22, 1, 0.36, 1]
@@ -19,7 +20,7 @@ function HeartLock({ open }) {
       <motion.path
         d="M20 30 V20 a12 12 0 0 1 24 0 V30"
         fill="none"
-        stroke="#e8457a"
+        stroke="#ff9dbd"
         strokeWidth="5"
         strokeLinecap="round"
         style={{ originX: 1, originY: 1 }}
@@ -30,11 +31,19 @@ function HeartLock({ open }) {
         d="M32 68 C 14 55, 4 46, 4 36 C 4 28, 10 24, 16 24 C 22 24, 27 27, 32 33 C 37 27, 42 24, 48 24 C 54 24, 60 28, 60 36 C 60 46, 50 55, 32 68 Z"
         fill="url(#lockFill)"
       />
-      <circle cx="32" cy="42" r="4" fill="#fff" opacity="0.9" />
+      <g fill="none" stroke="#8f3558" strokeWidth="2.4" strokeLinecap="round">
+        <path d={open ? 'M19 42 q3.5 -5 7 0' : 'M19 40 q3.5 5 7 0'} />
+        <path d={open ? 'M38 42 q3.5 -5 7 0' : 'M38 40 q3.5 5 7 0'} />
+        <path d="M29 47 q3 3.5 6 0" />
+      </g>
+      <g fill="#ff8fb3" opacity="0.7">
+        <ellipse cx="16.5" cy="46" rx="3.4" ry="2.2" />
+        <ellipse cx="47.5" cy="46" rx="3.4" ry="2.2" />
+      </g>
       <defs>
         <linearGradient id="lockFill" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#ff9ab3" />
-          <stop offset="1" stopColor="#e8457a" />
+          <stop offset="0" stopColor="#ffe0ea" />
+          <stop offset="1" stopColor="#ffb3cb" />
         </linearGradient>
       </defs>
     </svg>
@@ -86,7 +95,9 @@ export default function GateStage({ onStart, onUnlock }) {
   return (
     <motion.section className="stage" {...stageMotion}>
       <Suspense fallback={null}>
-        <SoftBackdrop hearts={14} petals={36} />
+        <SoftBackdrop hearts={12} petals={24}>
+          <Snuggle />
+        </SoftBackdrop>
       </Suspense>
 
       <div className="gate">
@@ -131,7 +142,7 @@ export default function GateStage({ onStart, onUnlock }) {
             />
           </div>
           <p className={`gate__msg${status === 'wrong' ? ' is-wrong' : ''}`} role="status">
-            {status === 'wrong' ? gate.wrong : status === 'open' ? 'Yeay, itu kamu!' : gate.hint}
+            {status === 'wrong' ? gate.wrong : status === 'open' ? gate.right : gate.hint}
           </p>
           <motion.button
             type="submit"

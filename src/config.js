@@ -49,11 +49,11 @@ const WISHES = [
 
 const wishCards = [
   ...WISHES.slice(0, age - 1),
-  `Dan semoga, di umur ${age} ini, kamu bahagia dengan caramu sendiri, Iqlima.`,
+  `Dan semoga, di umur ${age} ini, kamu bahagia dengan caramu sendiri, Qia.`,
 ]
 
 export const config = {
-  name: 'Iqlima',
+  name: 'Qia',
   fullName: 'Iqlima Fasha Rizqia',
   from: 'Aku',
 
@@ -66,28 +66,29 @@ export const config = {
   // Halaman kunci di awal. Kodenya tanggal + bulan lahir (DDMM).
   gate: {
     code: `${day}${month}`,
-    eyebrow: 'Halo, ada titipan buat kamu',
-    title: 'Tapi sebelumnya, buktikan dulu kalau ini memang kamu',
-    question: 'Tanggal & bulan lahirmu?',
+    eyebrow: 'Haii, ada titipan nih',
+    title: 'Ini beneran Qia, kan?',
+    question: 'Coba tulis tanggal sama bulan lahirmu',
     hint: 'Contoh: 1 Januari ditulis 0101',
-    wrong: 'Hmm, kayaknya bukan itu. Coba lagi ya',
+    wrong: 'Ih, bukan itu. Coba lagi ya',
     button: 'Masuk',
+    right: 'Yeay, beneran Qia!',
   },
 
   // Kalimat yang muncul saat kucing / kelinci diklik (dipilih acak)
   critters: {
     cat: [
-      'Meow! Selamat ulang tahun, Iqlima!',
+      'Meow! Selamat ulang tahun, Qia!',
       'Purr... kuenya wangi banget',
       'Boleh minta sepotong? Meow',
-      'Pitanya pink, biar samaan sama kamu',
-      'Aku jagain kadonya dari tadi lho',
+      'Pitanya pink, biar samaan sama Qia',
+      'Aku jagain kadonya dari tadi lho, elus dong',
     ],
     bunny: [
       'Hop hop! Happy birthday!',
       'Aku bawain mawar sama lily buat kamu',
       `Selamat ${age} tahun, semoga bahagia terus!`,
-      'Peluk dulu dong',
+      'Peluk dulu dong, yang lama',
       'Tiup lilinnya, tiup!',
     ],
     // Muncul kalau kucing / kelinci diklik 5 kali berturut-turut
@@ -98,21 +99,21 @@ export const config = {
   },
 
   opening: {
-    eyebrow: 'Untuk Iqlima Fasha Rizqia',
-    title: 'Ada sesuatu kecil buat kamu di hari spesialmu',
+    eyebrow: 'Buat Qia seorang',
+    title: 'Aku bawain kado kecil, dibuka ya',
     button: 'Buka kadonya',
   },
 
   cake: {
-    eyebrow: `${dayMonth} · ${age} tahun`,
-    title: 'Tiup lilinnya',
+    eyebrow: `${dayMonth}, Qia genap ${age} tahun`,
+    title: 'Tiup lilinnya dulu ya, Qia',
     doneTitle: `Selamat ulang tahun ke-${age}`,
-    doneMessage: 'Semoga permohonanmu pelan-pelan jadi nyata.',
-    next: 'Masih ada lagi',
+    doneMessage: 'Semoga semua yang Qia minta pelan-pelan jadi nyata.',
+    next: 'Masih ada lagi, sini',
   },
 
   wish: {
-    prompt: 'Sekarang, tulis satu permohonan. Nanti dia terbang jadi lentera.',
+    prompt: 'Sekarang bisikin satu permohonan. Nanti dia terbang jadi lentera.',
     placeholder: 'Aku berharap...',
     button: 'Terbangkan',
     skip: 'Simpan dalam hati saja',
@@ -122,9 +123,9 @@ export const config = {
   // Foto di folder public/photos. Ganti file & caption sesuai keinginanmu
   // (boleh .jpg / .png, idealnya potret kotak atau 4:5).
   memories: {
-    eyebrow: 'Si pemilik hari ini',
-    title: 'Kamu, dalam bingkai',
-    hint: 'Ketuk fotonya untuk lihat baliknya',
+    eyebrow: 'Yang ulang tahun hari ini',
+    title: 'Lucu semua, aku nggak bisa milih',
+    hint: 'Ketuk fotonya, ada tulisan di baliknya',
     next: 'Lanjut',
     photos: [
       { src: '/photos/1.jpg', caption: 'Senyum yang bikin hari jadi cerah' },
@@ -135,16 +136,16 @@ export const config = {
   },
 
   reasons: {
-    eyebrow: `${wishCards.length} harapan`,
-    title: `Untuk umurmu yang ke-${age}`,
-    hint: 'Geser kartunya, atau ketuk tombol di bawah',
+    eyebrow: 'Dibacanya pelan-pelan aja',
+    title: `${wishCards.length} harapan buat Qia`,
+    hint: 'Geser kartunya, atau ketuk panahnya',
     next: 'Ada surat buat kamu',
     end: 'dan semua hal baik lainnya',
     items: wishCards,
   },
 
   letter: {
-    greeting: 'Hai, Iqlima,',
+    greeting: 'Hai, Qia,',
     paragraphs: [
       `Selamat ulang tahun yang ke-${age}, ya. Semoga tahun ini jadi tahun yang paling baik buat kamu.`,
       `Hari ini, ${dayMonth}, adalah harimu. Semoga di umur yang baru ini kamu makin bahagia, makin sehat, dan semua hal baik datang ke kamu tanpa perlu kamu kejar terlalu keras.`,

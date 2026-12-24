@@ -4,8 +4,9 @@ import SafeCanvas from '../three/SafeCanvas.jsx'
 import { Sparkles } from '@react-three/drei'
 import Polaroids from '../three/Polaroids.jsx'
 import FallingPetals from '../three/FallingPetals.jsx'
-import { CameraRig, SceneEffects, SceneLights, canvasProps } from '../three/SceneBase.jsx'
+import { CameraRig, SceneLights, canvasProps } from '../three/SceneBase.jsx'
 import { stageMotion } from '../components/stageMotion.js'
+import Shadows from '../three/Shadows.jsx'
 import { config } from '../config.js'
 
 const ease = [0.22, 1, 0.36, 1]
@@ -38,10 +39,11 @@ export default function MemoriesStage({ onNext }) {
         >
           <CameraRig position={CAMERA} strength={0.25} introDistance={2} />
           <SceneLights />
-          <Polaroids photos={memories.photos} />
+          <Shadows>
+            <Polaroids photos={memories.photos} />
+          </Shadows>
           <FallingPetals count={30} width={14} height={9} z={-2} speed={0.6} />
           <Sparkles count={70} scale={[14, 8, 6]} size={2.2} speed={0.3} color="#ff8fab" opacity={0.7} />
-          <SceneEffects bloom={0.8} />
         </SafeCanvas>
       </div>
 

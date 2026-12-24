@@ -1,8 +1,8 @@
 import confetti from 'canvas-confetti'
 
-const COLORS = ['#ff6f91', '#ffc2d1', '#ffffff', '#ff8fab', '#e8457a', '#f3c26b']
-const FIREWORK_COLORS = ['#ff6f91', '#ffffff', '#ffc2d1', '#e8457a', '#fff0f4']
-const PETAL_COLORS = ['#ff8fab', '#ffd1dc', '#ffffff', '#ff6f91']
+const COLORS = ['#ff9dbd', '#ffc9da', '#ffffff', '#ffb3cb', '#d9c4ff', '#ffe0b8']
+const FIREWORK_COLORS = ['#ff9dbd', '#ffffff', '#ffc9da', '#d9c4ff', '#ffd9c2']
+const PETAL_COLORS = ['#ffb3cb', '#ffdbe6', '#ffffff', '#ff9dbd']
 
 let heart = null
 let petal = null

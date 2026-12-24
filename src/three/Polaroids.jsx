@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { useCursor } from '@react-three/drei'
 import * as THREE from 'three'
+import { SatinBow } from './SatinBow.jsx'
 import { getMaterial, springStep, unitSphere } from './shared.js'
 
 const { damp } = THREE.MathUtils
@@ -16,13 +17,13 @@ const SAG = 0.35
 const frameGeometry = new THREE.BoxGeometry(FRAME_W, FRAME_H, 0.025)
 const photoGeometry = new THREE.PlaneGeometry(PHOTO, PHOTO)
 const backGeometry = new THREE.PlaneGeometry(FRAME_W * 0.88, FRAME_H * 0.88)
-const pegGeometry = new THREE.BoxGeometry(0.1, 0.32, 0.07)
 // Emissive lift keeps the paper reading as white instead of grey under the soft scene lights.
 const FRAME_MATERIAL = new THREE.MeshStandardMaterial({
   color: '#ffffff',
   roughness: 0.7,
   emissive: '#fff4f6',
-  emissiveIntensity: 0.55,
+  emissiveIntensity: 0.4,
+  toneMapped: false,
 })
 
 function fallbackTexture(label) {
@@ -32,10 +33,10 @@ function fallbackTexture(label) {
   ctx.fillStyle = '#ffd6e2'
   ctx.fillRect(0, 0, 256, 256)
   ctx.fillStyle = '#c2185b'
-  ctx.font = '600 18px Manrope, sans-serif'
+  ctx.font = '600 18px Nunito, sans-serif'
   ctx.textAlign = 'center'
   ctx.fillText('Foto tidak ditemukan', 128, 122)
-  ctx.font = '14px Manrope, sans-serif'
+  ctx.font = '14px Nunito, sans-serif'
   ctx.fillText(label, 128, 148)
   const texture = new THREE.CanvasTexture(canvas)
   texture.colorSpace = THREE.SRGBColorSpace
@@ -118,12 +119,12 @@ function useCaption(caption, index) {
         ctx.lineTo(canvas.width - 40, y)
         ctx.stroke()
       }
-      ctx.fillStyle = '#e8457a'
-      ctx.font = '600 22px Manrope, sans-serif'
+      ctx.fillStyle = '#d9648d'
+      ctx.font = '600 22px Nunito, sans-serif'
       ctx.textAlign = 'center'
       ctx.fillText(`#${index + 1}`, canvas.width / 2, 70)
-      ctx.fillStyle = '#c2185b'
-      ctx.font = '700 46px "Dancing Script", cursive'
+      ctx.fillStyle = '#8f3558'
+      ctx.font = '42px Delius, cursive'
       const lines = wrap(ctx, caption, canvas.width - 90)
       const top = 300 - ((lines.length - 1) * 56) / 2
       lines.forEach((l, i) => ctx.fillText(l, canvas.width / 2, top + i * 56))
@@ -133,7 +134,7 @@ function useCaption(caption, index) {
       texture.needsUpdate = true
     }
     draw()
-    document.fonts?.load('700 46px "Dancing Script"').then(draw).catch(() => {})
+    document.fonts?.load('42px Delius').then(draw).catch(() => {})
     return () => {
       alive = false
     }
@@ -190,7 +191,7 @@ function Polaroid({ photo, index, position, tilt }) {
 
   return (
     <group position={position}>
-      <mesh geometry={pegGeometry} material={getMaterial('#ff8fab', { roughness: 0.5, clearcoat: 0.4 })} position={[0, -0.05, 0.04]} />
+      <SatinBow position={[0, -0.04, 0.09]} scale={0.4} />
       <group ref={group}>
         <group
           position={[0, -HANG - FRAME_H / 2, 0]}
@@ -251,12 +252,12 @@ function Row({ photos, startIndex, y, width }) {
       ),
     [width],
   )
-  const string = useMemo(() => new THREE.TubeGeometry(curve, 48, 0.012, 6, false), [curve])
+  const string = useMemo(() => new THREE.TubeGeometry(curve, 48, 0.022, 8, false), [curve])
   useEffect(() => () => string.dispose(), [string])
 
   return (
     <group position={[0, y, 0]}>
-      <mesh geometry={string} material={getMaterial('#ffffff', { roughness: 0.7 })} />
+      <mesh geometry={string} material={getMaterial('#ffa9c4', { roughness: 0.5, sheen: 1, sheenColor: '#ffffff' })} />
       <Bulbs curve={curve} count={Math.round(width * 1.6)} seed={y} />
       {photos.map((photo, i) => {
         const t = (i + 0.5) / photos.length

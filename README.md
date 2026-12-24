@@ -16,7 +16,7 @@ Easter egg: klik kucing atau kelinci 5 kali berturut-turut.
 ## Teknologi
 
 - [Vite](https://vite.dev) + [React](https://react.dev)
-- [three.js](https://threejs.org), [@react-three/fiber](https://r3f.docs.pmnd.rs), [@react-three/drei](https://drei.docs.pmnd.rs), [@react-three/postprocessing](https://react-postprocessing.docs.pmnd.rs)
+- [three.js](https://threejs.org), [@react-three/fiber](https://r3f.docs.pmnd.rs), [@react-three/drei](https://drei.docs.pmnd.rs)
 - [Motion](https://motion.dev) untuk animasi UI
 - [canvas-confetti](https://github.com/catdad/canvas-confetti) untuk kembang api
 

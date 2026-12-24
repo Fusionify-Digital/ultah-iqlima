@@ -4,7 +4,7 @@ import * as THREE from 'three'
 import { getHeartGeometry } from './heartGeometry.js'
 import { AMBIENT_SPEED } from './shared.js'
 
-const PALETTE = ['#ff6f91', '#ffb3c7', '#ffffff', '#ff8fab', '#ffd6e0']
+const PALETTE = ['#ffa9c4', '#ffc9da', '#ffffff', '#e6d8ff', '#ffdcc9']
 
 export default function FloatingHearts({ count = 20, width = 14, height = 10, depth = 6, z = -3, speed = 1 }) {
   const ref = useRef()
@@ -51,7 +51,7 @@ export default function FloatingHearts({ count = 20, width = 14, height = 10, de
 
   return (
     <instancedMesh ref={ref} args={[geometry, undefined, count]}>
-      <meshPhysicalMaterial roughness={0.3} clearcoat={0.8} clearcoatRoughness={0.2} />
+      <meshPhysicalMaterial roughness={0.45} clearcoat={0.4} clearcoatRoughness={0.4} />
     </instancedMesh>
   )
 }

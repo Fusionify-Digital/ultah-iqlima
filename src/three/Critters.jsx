@@ -2,13 +2,15 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { Html, useCursor } from '@react-three/drei'
 import * as THREE from 'three'
+import Fur from './Fur.jsx'
+import { SatinBow } from './SatinBow.jsx'
 import { getHeartGeometry } from './heartGeometry.js'
 import { getMaterial, unitCone, unitCylinder, unitSphere } from './shared.js'
 
 const { damp } = THREE.MathUtils
 
-const INK = '#3a1f2b'
-const BOW = '#ff6f91'
+const INK = '#5a2f42'
+const BOW = '#ff9dbd'
 const HITBOX = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })
 const BLUSH = new THREE.MeshBasicMaterial({ color: '#ff8fab', transparent: true, opacity: 0.6, depthWrite: false })
 const smile = new THREE.TorusGeometry(0.032, 0.008, 8, 16, Math.PI)
@@ -28,7 +30,7 @@ const catTail = new THREE.TubeGeometry(
 const fur = (color, sheenColor = '#ffffff') =>
   getMaterial(color, { roughness: 0.85, sheen: 1, sheenColor, sheenRoughness: 0.75 })
 
-function Eyes({ spread, y, z, size = 0.056 }) {
+function Eyes({ spread, y, z, size = 0.078 }) {
   const ref = useRef()
   const seed = useMemo(() => Math.random() * 10, [])
   useFrame((state) => {
@@ -43,7 +45,8 @@ function Eyes({ spread, y, z, size = 0.056 }) {
       {[-1, 1].map((side) => (
         <group key={side} position={[side * spread, y, z]}>
           <mesh geometry={unitSphere} material={black} scale={[size, size * 1.18, size * 0.6]} />
-          <mesh geometry={unitSphere} material={white} position={[size * 0.35, size * 0.42, size * 0.45]} scale={size * 0.33} />
+          <mesh geometry={unitSphere} material={white} position={[size * 0.3, size * 0.45, size * 0.42]} scale={size * 0.36} />
+          <mesh geometry={unitSphere} material={white} position={[-size * 0.32, -size * 0.45, size * 0.45]} scale={size * 0.17} />
         </group>
       ))}
     </group>
@@ -62,7 +65,7 @@ function Face({ eyeSpread, eyeY, eyeZ, blushX, blushY, blushZ, mouthY, mouthZ })
           material={BLUSH}
           position={[side * blushX, blushY, blushZ]}
           rotation={[0, side * 0.55, 0]}
-          scale={[0.065, 0.04, 0.012]}
+          scale={[0.07, 0.042, 0.014]}
         />
       ))}
       {[-1, 1].map((side) => (
@@ -72,14 +75,10 @@ function Face({ eyeSpread, eyeY, eyeZ, blushX, blushY, blushZ, mouthY, mouthZ })
   )
 }
 
-function Bow({ color = BOW, ...props }) {
-  const satin = getMaterial(color, { roughness: 0.35, sheen: 1, sheenColor: '#ffffff', sheenRoughness: 0.3 })
+function Bow({ color = BOW, knot = '#ff86ac', ...props }) {
   return (
     <group {...props}>
-      {[-1, 1].map((side) => (
-        <mesh key={side} geometry={unitSphere} material={satin} position={[side * 0.07, 0, 0]} rotation={[0, 0, side * 0.45]} scale={[0.08, 0.055, 0.035]} />
-      ))}
-      <mesh geometry={unitSphere} material={satin} scale={0.032} />
+      <SatinBow color={color} knot={knot} tails={false} scale={0.24} />
     </group>
   )
 }
@@ -113,20 +112,20 @@ function CatParts({ headRef }) {
 
   return (
     <>
-      <mesh geometry={unitSphere} material={coat} position={[0, 0.4, 0]} scale={[0.42, 0.4, 0.38]} />
-      <mesh geometry={unitSphere} material={cream} position={[0, 0.36, 0.2]} scale={[0.27, 0.28, 0.2]} />
+      <Fur geometry={unitSphere} material={coat} color="#fffaf7" position={[0, 0.4, 0]} scale={[0.42, 0.4, 0.38]} />
+      <Fur geometry={unitSphere} material={cream} color="#fff4f5" position={[0, 0.36, 0.17]} scale={[0.29, 0.3, 0.25]} />
       {[-1, 1].map((side) => (
-        <mesh key={side} geometry={unitSphere} material={coat} position={[side * 0.15, 0.07, 0.28]} scale={[0.1, 0.08, 0.12]} />
+        <Fur key={side} geometry={unitSphere} material={coat} color="#fffaf7" length={0.03} position={[side * 0.15, 0.07, 0.3]} scale={[0.1, 0.08, 0.12]} />
       ))}
       <group ref={tail} position={[0.2, 0.18, -0.3]}>
-        <mesh geometry={catTail} material={coat} />
+        <Fur geometry={catTail} material={coat} color="#fffaf7" length={0.055} />
       </group>
 
-      <group ref={headRef} position={[0, 0.98, 0]}>
-        <mesh geometry={unitSphere} material={coat} scale={[0.42, 0.36, 0.36]} />
-        <mesh geometry={unitSphere} material={cream} position={[0, -0.09, 0.27]} scale={[0.16, 0.1, 0.1]} />
-        <mesh geometry={unitSphere} material={pink} position={[0, -0.05, 0.37]} scale={[0.03, 0.022, 0.02]} />
-        <Face eyeSpread={0.14} eyeY={0.03} eyeZ={0.315} blushX={0.24} blushY={-0.07} blushZ={0.29} mouthY={-0.115} mouthZ={0.365} />
+      <group ref={headRef} position={[0, 1, 0]} scale={1.24}>
+        <Fur geometry={unitSphere} material={coat} color="#fffaf7" face scale={[0.42, 0.36, 0.36]} />
+        <Fur geometry={unitSphere} material={cream} color="#fff6f7" length={0.008} position={[0, -0.09, 0.27]} scale={[0.16, 0.1, 0.1]} />
+        <mesh geometry={unitSphere} material={pink} position={[0, -0.05, 0.38]} scale={[0.03, 0.022, 0.02]} />
+        <Face eyeSpread={0.165} eyeY={-0.005} eyeZ={0.328} blushX={0.265} blushY={-0.115} blushZ={0.29} mouthY={-0.115} mouthZ={0.378} />
         {[-1, 1].map((side) => (
           <group key={side}>
             <mesh geometry={unitCylinder} material={ink} position={[side * 0.3, -0.06, 0.25]} rotation={[0, 0, Math.PI / 2 + side * 0.12]} scale={[0.004, 0.2, 0.004]} />
@@ -135,45 +134,47 @@ function CatParts({ headRef }) {
         ))}
         {[-1, 1].map((side) => (
           <Twitch key={side} position={[side * 0.24, 0.27, 0]} base={[0, 0, -side * 0.38]} amount={side * 0.2}>
-            <mesh geometry={unitCone} material={coat} position={[0, 0.08, 0]} scale={[0.12, 0.22, 0.08]} />
-            <mesh geometry={unitCone} material={pink} position={[0, 0.06, 0.035]} scale={[0.07, 0.14, 0.03]} />
+            <Fur geometry={unitCone} material={coat} color="#fffaf7" length={0.028} position={[0, 0.08, 0]} scale={[0.12, 0.22, 0.08]} />
+            <mesh geometry={unitCone} material={pink} position={[0, 0.06, 0.06]} scale={[0.07, 0.14, 0.03]} />
           </Twitch>
         ))}
-        <Bow position={[0.13, 0.3, 0.12]} rotation={[0.2, 0, -0.35]} />
+        <Bow position={[0.16, 0.33, 0.14]} rotation={[-0.35, 0.1, -0.4]} />
       </group>
     </>
   )
 }
 
 function BunnyParts({ headRef }) {
-  const coat = fur('#ffd1dc')
+  const coat = fur('#ffdbe6')
   const belly = fur('#fffafb')
-  const inner = getMaterial('#ff9ab3', { roughness: 0.6 })
+  const plush = fur('#ff9dbd')
+  const inner = getMaterial('#ffb0c6', { roughness: 0.6 })
   const nose = getMaterial('#ff6f91', { roughness: 0.4 })
   const white = getMaterial('#ffffff', { roughness: 0.3 })
 
   return (
     <>
-      <mesh geometry={unitSphere} material={coat} position={[0, 0.4, 0]} scale={[0.4, 0.4, 0.37]} />
-      <mesh geometry={unitSphere} material={belly} position={[0, 0.36, 0.19]} scale={[0.25, 0.27, 0.2]} />
+      <Fur geometry={unitSphere} material={coat} color="#ffdbe6" position={[0, 0.4, 0]} scale={[0.4, 0.4, 0.37]} />
+      <Fur geometry={unitSphere} material={belly} color="#fffafb" position={[0, 0.36, 0.17]} scale={[0.27, 0.29, 0.25]} />
       {[-1, 1].map((side) => (
-        <mesh key={`f${side}`} geometry={unitSphere} material={belly} position={[side * 0.17, 0.05, 0.22]} scale={[0.12, 0.06, 0.17]} />
+        <Fur key={`f${side}`} geometry={unitSphere} material={belly} color="#fffafb" length={0.03} position={[side * 0.17, 0.05, 0.22]} scale={[0.12, 0.06, 0.17]} />
       ))}
       {[-1, 1].map((side) => (
-        <mesh key={`p${side}`} geometry={unitSphere} material={coat} position={[side * 0.12, 0.22, 0.31]} scale={[0.08, 0.08, 0.09]} />
+        <Fur key={`p${side}`} geometry={unitSphere} material={coat} color="#ffdbe6" length={0.026} position={[side * 0.2, 0.33, 0.42]} scale={[0.085, 0.085, 0.1]} />
       ))}
-      <mesh geometry={unitSphere} material={belly} position={[0, 0.25, -0.36]} scale={0.12} />
+      <Fur geometry={unitSphere} material={belly} color="#fffafb" length={0.07} position={[0, 0.25, -0.36]} scale={[0.12, 0.12, 0.12]} />
+      <mesh geometry={getHeartGeometry()} material={plush} position={[0, 0.36, 0.42]} scale={0.3} />
 
-      <group ref={headRef} position={[0, 0.98, 0]}>
-        <mesh geometry={unitSphere} material={coat} scale={[0.38, 0.34, 0.34]} />
+      <group ref={headRef} position={[0, 1, 0]} scale={1.24}>
+        <Fur geometry={unitSphere} material={coat} color="#ffdbe6" face scale={[0.38, 0.34, 0.34]} />
         {[-1, 1].map((side) => (
-          <mesh key={side} geometry={unitSphere} material={belly} position={[side * 0.055, -0.09, 0.27]} scale={[0.08, 0.065, 0.06]} />
+          <Fur key={side} geometry={unitSphere} material={belly} color="#fffafb" length={0.008} position={[side * 0.055, -0.095, 0.285]} scale={[0.085, 0.066, 0.062]} />
         ))}
-        <mesh geometry={unitSphere} material={nose} position={[0, -0.04, 0.335]} scale={[0.03, 0.022, 0.02]} />
+        <mesh geometry={unitSphere} material={nose} position={[0, -0.04, 0.35]} scale={[0.03, 0.022, 0.02]} />
         {[-1, 1].map((side) => (
-          <mesh key={side} geometry={tooth} material={white} position={[side * 0.017, -0.16, 0.31]} scale={[0.03, 0.04, 0.01]} />
+          <mesh key={side} geometry={tooth} material={white} position={[side * 0.017, -0.16, 0.335]} scale={[0.03, 0.04, 0.01]} />
         ))}
-        <Face eyeSpread={0.14} eyeY={0.04} eyeZ={0.295} blushX={0.22} blushY={-0.06} blushZ={0.27} mouthY={-0.115} mouthZ={0.325} />
+        <Face eyeSpread={0.155} eyeY={0.005} eyeZ={0.31} blushX={0.245} blushY={-0.11} blushZ={0.27} mouthY={-0.115} mouthZ={0.352} />
         {[-1, 1].map((side) => (
           <Twitch
             key={side}
@@ -181,11 +182,11 @@ function BunnyParts({ headRef }) {
             base={side < 0 ? [0, 0, 0.18] : [0.25, 0, -0.95]}
             amount={side * 0.15}
           >
-            <mesh geometry={unitSphere} material={coat} position={[0, 0.24, 0]} scale={[0.075, 0.26, 0.05]} />
-            <mesh geometry={unitSphere} material={inner} position={[0, 0.24, 0.035]} scale={[0.042, 0.2, 0.02]} />
+            <Fur geometry={unitSphere} material={coat} color="#ffdbe6" length={0.026} position={[0, 0.24, 0]} scale={[0.075, 0.26, 0.05]} />
+            <mesh geometry={unitSphere} material={inner} position={[0, 0.24, 0.056]} scale={[0.042, 0.2, 0.02]} />
           </Twitch>
         ))}
-        <Bow color="#ffffff" position={[-0.11, 0.3, 0.06]} rotation={[0.2, 0, 0.3]} />
+        <Bow color="#ffffff" knot="#fff0f5" position={[-0.14, 0.33, 0.14]} rotation={[-0.35, -0.1, 0.35]} />
       </group>
     </>
   )
@@ -197,7 +198,7 @@ function HeartPop({ onDone }) {
   const finished = useRef(false)
   const drift = useMemo(() => (Math.random() - 0.5) * 0.7, [])
   const material = useMemo(
-    () => new THREE.MeshStandardMaterial({ color: '#ff6f91', emissive: '#ff2d6f', emissiveIntensity: 0.4, transparent: true, roughness: 0.3 }),
+    () => new THREE.MeshStandardMaterial({ color: '#ff9dbd', emissive: '#ff7fa8', emissiveIntensity: 0.25, transparent: true, roughness: 0.3 }),
     [],
   )
   useEffect(() => () => material.dispose(), [material])
@@ -395,12 +396,25 @@ export function Critter({ kind, excited = false, lines = [], secret, onSecret, l
         <HeartBalloon key={id} onDone={() => setBalloons((b) => b.filter((x) => x !== id))} />
       ))}
       {line && (
-        <Html position={[0, 1.75, 0]} center zIndexRange={[20, 10]} style={{ pointerEvents: 'none' }}>
+        <Html position={[0, 2.05, 0]} center zIndexRange={[20, 10]} style={{ pointerEvents: 'none' }}>
           <div key={line} className={secretShown ? 'bubble bubble--secret' : 'bubble'}>
             {line}
           </div>
         </Html>
       )}
+    </group>
+  )
+}
+
+// Cat and bunny cuddled up cheek to cheek, peeking over the bottom edge of the screen.
+export function Snuggle() {
+  const { height, width, aspect } = useThree((s) => s.viewport)
+  const portrait = aspect < 0.9
+  const scale = portrait ? 0.62 : 1.15
+  return (
+    <group position={[portrait ? 0 : width * 0.31, -height / 2 + (portrait ? 0.42 : 0.2), 1]} scale={scale}>
+      <Critter kind="cat" interactive={false} lookAt={0.15} position={[-0.5, 0, 0]} rotation={[0.05, -0.05, -0.08]} />
+      <Critter kind="bunny" interactive={false} lookAt={-0.15} position={[0.47, 0, -0.05]} rotation={[0.05, 0.05, 0.08]} />
     </group>
   )
 }

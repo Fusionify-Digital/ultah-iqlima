@@ -1,9 +1,11 @@
 import { useRef, useState } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { Sparkles, useCursor } from '@react-three/drei'
+import { RoundedBox, Sparkles, useCursor } from '@react-three/drei'
 import * as THREE from 'three'
 import { Bouquet } from './Flowers.jsx'
+import { SatinBow } from './SatinBow.jsx'
 import { getMaterial, springStep } from './shared.js'
+import { getBump, getWrappingPaper } from './textures.js'
 
 const { damp } = THREE.MathUtils
 
@@ -12,11 +14,14 @@ const LID_REST_Y = -0.65 + 0.175
 const LAUNCH_AT = 0.2
 const BOUQUET_AT = 0.4
 
-function Ribbon({ children, ...props }) {
+function Ribbon({ size, radius = 0.06 }) {
   return (
-    <mesh {...props} material={getMaterial('#ffffff', { roughness: 0.3, sheen: 1, sheenColor: '#ffd6e0', sheenRoughness: 0.25, clearcoat: 0.4 })}>
-      {children}
-    </mesh>
+    <RoundedBox
+      args={size}
+      radius={radius}
+      smoothness={6}
+      material={getMaterial('#fff7fa', { roughness: 0.38, sheen: 1, sheenColor: '#ffd6e4', sheenRoughness: 0.3, bump: 'satin', bumpScale: 0.12 })}
+    />
   )
 }
 
@@ -112,21 +117,16 @@ export default function GiftBox({ opened, onOpen }) {
       onPointerOut={() => setHovered(false)}
     >
       <group ref={body}>
-        <mesh>
-          <boxGeometry args={[1.6, 1.3, 1.6]} />
-          <meshPhysicalMaterial color="#ff8fab" roughness={0.45} sheen={0.6} sheenColor="#ffffff" clearcoat={0.25} />
-        </mesh>
-        <Ribbon>
-          <boxGeometry args={[0.28, 1.31, 1.62]} />
-        </Ribbon>
-        <Ribbon>
-          <boxGeometry args={[1.62, 1.31, 0.28]} />
-        </Ribbon>
+        <RoundedBox args={[1.6, 1.3, 1.6]} radius={0.17} smoothness={8}>
+          <meshPhysicalMaterial map={getWrappingPaper('#ffa9c4', '#ffd3e0')} bumpMap={getBump('grain')} bumpScale={0.25} roughness={0.5} sheen={0.5} sheenColor="#ffffff" sheenRoughness={0.5} />
+        </RoundedBox>
+        <Ribbon size={[0.32, 1.32, 1.64]} radius={0.15} />
+        <Ribbon size={[1.64, 1.32, 0.32]} radius={0.15} />
       </group>
 
       <mesh ref={glow} position={[0, 0.4, 0]} scale={0.001}>
         <sphereGeometry args={[0.55, 32, 32]} />
-        <meshBasicMaterial color={[2.6, 1.9, 1.9]} toneMapped={false} />
+        <meshBasicMaterial color="#fffafc" toneMapped={false} />
       </mesh>
       <pointLight ref={innerLight} position={[0, 2, 1.6]} intensity={0} color="#ffe0e8" distance={6} />
       <group ref={bouquet} position={[0, -0.5, 0]} scale={0.001}>
@@ -135,25 +135,14 @@ export default function GiftBox({ opened, onOpen }) {
       {opened && <Sparkles count={50} scale={[2.4, 4, 2.4]} position={[0, 2, 0]} size={5} speed={0.7} color="#ff8fab" />}
 
       <group ref={lid} position={[0, 0.825, 0]}>
-        <mesh>
-          <boxGeometry args={[1.72, 0.35, 1.72]} />
-          <meshPhysicalMaterial color="#ffa3bb" roughness={0.42} sheen={0.6} sheenColor="#ffffff" clearcoat={0.25} />
-        </mesh>
-        <Ribbon>
-          <boxGeometry args={[0.3, 0.36, 1.74]} />
-        </Ribbon>
-        <Ribbon>
-          <boxGeometry args={[1.74, 0.36, 0.3]} />
-        </Ribbon>
-        <Ribbon position={[-0.3, 0.42, 0]} rotation={[0, 0, 0.55]}>
-          <torusGeometry args={[0.28, 0.08, 16, 40]} />
-        </Ribbon>
-        <Ribbon position={[0.3, 0.42, 0]} rotation={[0, 0, -0.55]}>
-          <torusGeometry args={[0.28, 0.08, 16, 40]} />
-        </Ribbon>
-        <Ribbon position={[0, 0.26, 0]}>
-          <sphereGeometry args={[0.13, 24, 24]} />
-        </Ribbon>
+        <RoundedBox args={[1.78, 0.4, 1.78]} radius={0.17} smoothness={8}>
+          <meshPhysicalMaterial map={getWrappingPaper('#ffbfd3', '#ffe3ec')} bumpMap={getBump('grain')} bumpScale={0.25} roughness={0.5} sheen={0.5} sheenColor="#ffffff" sheenRoughness={0.5} />
+        </RoundedBox>
+        <Ribbon size={[0.34, 0.42, 1.82]} radius={0.17} />
+        <Ribbon size={[1.82, 0.42, 0.34]} radius={0.17} />
+        {[0, Math.PI / 2].map((r) => (
+          <SatinBow key={r} color="#fff7fa" knot="#ffe3ec" tails={false} position={[0, 0.42, 0]} rotation={[0, r, 0]} scale={r ? 0.85 : 1} />
+        ))}
       </group>
     </group>
   )
