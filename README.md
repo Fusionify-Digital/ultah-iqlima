@@ -44,7 +44,7 @@ Hampir semua teks ada di [`src/config.js`](src/config.js): tanggal lahir, nama, 
 |---|---|
 | Foto galeri | Taruh di `public/photos/`, lalu sesuaikan `memories.photos` di `config.js`. Foto otomatis dipotong kotak dari tengah. |
 | Lagu | Taruh di `public/music.mp3` (atau ubah `music` di `config.js`). Lagu mulai diputar setelah kunci terbuka. |
-| Gambar preview link | `public/og.png` (1200×630) |
+| Gambar preview link | `public/og.jpg` (1200×630) |
 
 ## Email otomatis di hari ulang tahun
 

@@ -162,18 +162,18 @@ export const config = {
   // Email otomatis yang dikirim tepat di hari ulang tahunnya (lihat README).
   // `age` diisi saat email dikirim, karena server berjalan di zona waktu UTC.
   email: {
-    fromName: 'Untuk Iqlima ♡',
-    subject: (age) => `Selamat ulang tahun ke-${age}, Iqlima ♡`,
-    preheader: 'Ada kado kecil yang sudah menunggu untuk kamu buka.',
-    eyebrow: (age) => `${dayMonth} · ${age} tahun`,
-    greeting: 'Hai, Iqlima,',
+    fromName: 'Untuk Qia ♡',
+    subject: (age) => `Selamat ulang tahun ke-${age}, Qia ♡`,
+    preheader: 'Aku punya kado kecil buat kamu, dibuka ya.',
+    eyebrow: (age) => `${dayMonth}, Qia genap ${age} tahun`,
+    greeting: 'Haii, Qia,',
     paragraphs: (age) => [
       `Selamat ulang tahun yang ke-${age}, ya. Hari ini, ${dayMonth}, adalah harimu, dan semoga jadi awal dari tahun yang paling baik buat kamu.`,
       'Semoga di umur yang baru ini kamu makin bahagia, makin sehat, dan semua hal baik datang ke kamu tanpa perlu kamu kejar terlalu keras.',
     ],
     // Foto yang ditampilkan, nomor urut dari memories.photos (mulai dari 0)
     photo: 0,
-    invite: 'Ada kado kecil yang sudah menunggu untuk kamu buka. Kuncinya? Tanggal dan bulan lahirmu.',
+    invite: 'Oh iya, aku bawain kado kecil. Kucing sama kelincinya sudah nungguin dari tadi. Kuncinya tanggal sama bulan lahirmu.',
     button: 'Buka kadonya',
     footer: 'Dikirim tepat di awal hari spesialmu',
   },
