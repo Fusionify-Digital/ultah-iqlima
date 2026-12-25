@@ -1,11 +1,11 @@
 import * as THREE from 'three'
-import { getMaterial, unitSphere } from './shared.js'
+import { LITE, getMaterial, unitSphere } from './shared.js'
 
 // Sweeps a soft, slightly pillowed ribbon along a curve. `widthAt` and `across` shape it.
 function ribbon(points, widthAt, across, bulgeAxis, bulge = 0) {
   const curve = new THREE.CatmullRomCurve3(points.map((p) => new THREE.Vector3(...p)))
-  const U = 10
-  const T = 48
+  const U = LITE ? 6 : 10
+  const T = LITE ? 24 : 48
   const g = new THREE.PlaneGeometry(1, 1, U, T)
   const pos = g.attributes.position
   const p = new THREE.Vector3()

@@ -2,13 +2,15 @@ import { useLayoutEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { getRosePetal } from './flowerGeometry.js'
-import { AMBIENT_SPEED } from './shared.js'
+import PlushMaterial from './PlushMaterial.jsx'
+import { AMBIENT_SPEED, LITE } from './shared.js'
 
 const PALETTE = ['#ffb3cb', '#ffd0de', '#ffffff', '#ffe0ea', '#ffc2d6', '#f0e4ff']
 
 // Petals rock side to side and glide rather than spinning at a constant rate,
 // and fall slower while lying flat (more air resistance).
-export default function FallingPetals({ count = 40, width = 14, height = 10, depth = 6, z = -1, speed = 1 }) {
+export default function FallingPetals({ count: wanted = 40, width = 14, height = 10, depth = 6, z = -1, speed = 1 }) {
+  const count = LITE ? Math.ceil(wanted / 2) : wanted
   const ref = useRef()
   const geometry = getRosePetal('outer')
   const dummy = useMemo(() => new THREE.Object3D(), [])
@@ -57,7 +59,7 @@ export default function FallingPetals({ count = 40, width = 14, height = 10, dep
 
   return (
     <instancedMesh ref={ref} args={[geometry, undefined, count]}>
-      <meshPhysicalMaterial roughness={0.6} side={THREE.DoubleSide} sheen={1} sheenColor="#ffffff" sheenRoughness={0.5} />
+      <PlushMaterial roughness={0.6} side={THREE.DoubleSide} sheen={1} sheenColor="#ffffff" sheenRoughness={0.5} />
     </instancedMesh>
   )
 }

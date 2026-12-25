@@ -4,11 +4,13 @@ import { useCursor } from '@react-three/drei'
 import * as THREE from 'three'
 import { LilyHead, RoseHead } from './Flowers.jsx'
 import { Flame } from './Flame.jsx'
+import { mergeParts } from './mergeParts.js'
+import PlushMaterial from './PlushMaterial.jsx'
 import { SatinBow } from './SatinBow.jsx'
 import { getDigit } from './digits.js'
 import { getLeaf, getSepals } from './flowerGeometry.js'
 import { getBump, getStrawberryTexture } from './textures.js'
-import { getMaterial, unitCylinder, unitSphere } from './shared.js'
+import { getMaterial, plushMaterial, unitCylinder, unitSphere } from './shared.js'
 
 const { damp } = THREE.MathUtils
 
@@ -76,6 +78,7 @@ function strawberryGeometry() {
   return new THREE.LatheGeometry(pts, 28)
 }
 
+// Many copies of one shape in a single draw call.
 function Piping({ points, material, geometry, size }) {
   const ref = useRef()
   useLayoutEffect(() => {
@@ -89,7 +92,7 @@ function Piping({ points, material, geometry, size }) {
     })
     ref.current.instanceMatrix.needsUpdate = true
   }, [points, size])
-  return <instancedMesh ref={ref} args={[geometry, material, points.length]} />
+  return <instancedMesh ref={ref} args={[geometry, material, points.length]} raycast={() => null} />
 }
 
 const HITBOX = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })
@@ -132,17 +135,26 @@ function BlowZone({ lit, anchors, onBlow }) {
   )
 }
 
+const candleGeometries = new Map()
+function getCandle(color) {
+  if (!candleGeometries.has(color)) {
+    candleGeometries.set(
+      color,
+      mergeParts([
+        { geometry: unitCylinder, color, position: [0, 0.27, 0], scale: [0.05, 0.54, 0.05] },
+        ...[0.12, 0.27, 0.42].map((y) => ({ geometry: unitCylinder, color: '#ff8fab', position: [0, y, 0], scale: [0.052, 0.035, 0.052] })),
+        { geometry: unitCylinder, color: '#8a5a68', position: [0, 0.575, 0], scale: [0.008, 0.05, 0.008] },
+      ]),
+    )
+  }
+  return candleGeometries.get(color)
+}
+
 function Candle({ position, lit, color, anchorRef }) {
-  const wax = getMaterial(color, { roughness: 0.45, clearcoat: 0.3 })
-  const stripe = getMaterial('#ff8fab', { roughness: 0.45 })
   return (
     <group position={position}>
       <group ref={anchorRef} position={[0, 0.7, 0]} />
-      <mesh geometry={unitCylinder} material={wax} position={[0, 0.27, 0]} scale={[0.05, 0.54, 0.05]} />
-      {[0.12, 0.27, 0.42].map((y) => (
-        <mesh key={y} geometry={unitCylinder} material={stripe} position={[0, y, 0]} scale={[0.052, 0.035, 0.052]} />
-      ))}
-      <mesh geometry={unitCylinder} material={getMaterial('#8a5a68')} position={[0, 0.575, 0]} scale={[0.008, 0.05, 0.008]} />
+      <mesh geometry={getCandle(color)} material={getMaterial('#ffffff', { roughness: 0.45, clearcoat: 0.3, vertexColors: true })} />
       <Flame lit={lit} position={[0, 0.6, 0]} scale={0.85} />
     </group>
   )
@@ -181,37 +193,61 @@ function CandleGlow({ ratio }) {
 
 const DRIP_LENGTH = 0.25
 
+function getDrips() {
+  const drop = new THREE.CapsuleGeometry(0.07, DRIP_LENGTH, 6, 12)
+  return mergeParts(
+    Array.from({ length: 22 }, (_, i) => {
+      const a = (i / 22) * Math.PI * 2
+      const len = 0.12 + ((i * 37) % 10) / 30
+      return { geometry: drop, position: [Math.cos(a) * 1.1, TOP_TIER_TOP - len / 2 - 0.02, Math.sin(a) * 1.1], scale: [1, len / DRIP_LENGTH, 1] }
+    }),
+  )
+}
+
+const plateLeaves = () =>
+  mergeParts(
+    PLATE_FLOWERS.map((f) => ({
+      geometry: getLeaf(),
+      inside: [{ position: [Math.cos(f.angle + 0.2) * 1.9, 0.15, Math.sin(f.angle + 0.2) * 1.9], rotation: [0, Math.PI / 2 - f.angle, 0] }],
+      rotation: [1.2, 0, 0],
+      scale: [0.17, 0.42, 0.42],
+    })),
+  )
+
+// Six strawberries, each on its own dollop of cream.
+function getBerries(dollop) {
+  const spots = ring(6, 0.97, TOP_TIER_TOP + 0.11, Math.PI / 6)
+  const lean = (p, i) => [{ position: p }, { position: [0, 0.1, 0], rotation: [Math.sin(i * 2.1) * 0.25, i, Math.cos(i * 1.7) * 0.25] }]
+  const fruit = strawberryGeometry()
+  return {
+    cream: mergeParts(spots.map((p) => ({ geometry: dollop, inside: [{ position: p }], position: [0, -0.09, 0], scale: [0.17, 0.12, 0.17] }))),
+    fruit: mergeParts(spots.map((p, i) => ({ geometry: fruit, inside: lean(p, i), rotation: [Math.PI, 0, 0], scale: 0.125 })), { uv: true }),
+    leaves: mergeParts(spots.map((p, i) => ({ geometry: getSepals(), inside: lean(p, i), position: [0, 0.15, 0], scale: 0.55 }))),
+  }
+}
+
 export default function Cake({ digits, lit, onBlow, ...props }) {
-  const shared = useMemo(
-    () => ({
+  const shared = useMemo(() => {
+    const dollop = dollopGeometry()
+    return {
       icing: getMaterial(WHITE, { roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.4, sheen: 0.4, sheenColor: '#ffffff' }),
       pearl: getMaterial('#fff3f7', { roughness: 0.35, sheen: 1, sheenColor: '#ffd3e1', clearcoat: 0.5, clearcoatRoughness: 0.3 }),
       cream: getMaterial('#ffd0de', { roughness: 0.5, sheen: 0.5, sheenColor: '#ffffff' }),
-      berry: new THREE.MeshPhysicalMaterial({ map: getStrawberryTexture(), roughness: 0.32, clearcoat: 0.7, clearcoatRoughness: 0.2 }),
+      berry: plushMaterial({ map: getStrawberryTexture(), roughness: 0.32, clearcoat: 0.7, clearcoatRoughness: 0.2 }),
       green: getMaterial('#7dab6c', { side: THREE.DoubleSide, roughness: 0.6 }),
-      dollop: dollopGeometry(),
-      strawberry: strawberryGeometry(),
+      dollop,
+      berries: getBerries(dollop),
+      leaves: plateLeaves(),
+      drips: getDrips(),
       plate: tierGeometry(2.18, 0.16, 0.08),
       bottomTier: tierGeometry(1.6, 1, 0.16),
       topTier: tierGeometry(1.1, 0.8, 0.14),
       cap: tierGeometry(1.14, 0.12, 0.06),
-      dripGeo: new THREE.CapsuleGeometry(0.07, DRIP_LENGTH, 6, 12),
-    }),
-    [],
-  )
+    }
+  }, [])
   const pearls = useMemo(() => ring(28, 1.62, 0.22), [])
   const bottomPiping = useMemo(() => ring(30, 1.4, 1.1), [])
   const foot = useMemo(() => ring(26, 1.14, 1.1, 0.1), [])
-  const berries = useMemo(() => ring(6, 0.97, TOP_TIER_TOP + 0.11, Math.PI / 6), [])
-  const drips = useMemo(
-    () =>
-      Array.from({ length: 22 }, (_, i) => {
-        const a = (i / 22) * Math.PI * 2
-        const len = 0.12 + ((i * 37) % 10) / 30
-        return { pos: [Math.cos(a) * 1.1, TOP_TIER_TOP - len / 2 - 0.02, Math.sin(a) * 1.1], len }
-      }),
-    [],
-  )
   const smallCount = lit.length - digits.length
   const smallCandles = useMemo(() => ring(smallCount, 0.8, TOP_TIER_TOP, 0), [smallCount])
   const litRatio = lit.filter(Boolean).length / lit.length
@@ -223,44 +259,30 @@ export default function Cake({ digits, lit, onBlow, ...props }) {
 
       <mesh position={[0, 0.06, 0]}>
         <primitive object={shared.plate} attach="geometry" />
-        <meshPhysicalMaterial color="#fff4f8" roughness={0.6} sheen={0.6} sheenColor="#ffffff" />
+        <PlushMaterial color="#fff4f8" roughness={0.6} sheen={0.6} sheenColor="#ffffff" />
       </mesh>
 
       <mesh position={[0, 0.62, 0]}>
         <primitive object={shared.bottomTier} attach="geometry" />
-        <meshPhysicalMaterial color={WHITE} bumpMap={getBump('cream')} bumpScale={2.2} roughness={0.55} sheen={0.5} sheenColor="#ffe3ea" />
+        <PlushMaterial color={WHITE} bumpMap={getBump('cream')} bumpScale={2.2} roughness={0.55} sheen={0.5} sheenColor="#ffe3ea" />
       </mesh>
       <Piping points={bottomPiping} geometry={shared.dollop} material={shared.cream} size={0.155} />
       <Piping points={foot} geometry={shared.dollop} material={shared.icing} size={0.1} />
-      {pearls.map((p, i) => (
-        <mesh key={i} position={p} geometry={unitSphere} material={shared.pearl} scale={0.09} />
-      ))}
+      <Piping points={pearls} geometry={unitSphere} material={shared.pearl} size={0.09} />
 
       <mesh position={[0, 1.52, 0]}>
         <primitive object={shared.topTier} attach="geometry" />
-        <meshPhysicalMaterial color={PINK} bumpMap={getBump('cream')} bumpScale={2.2} roughness={0.55} sheen={0.5} sheenColor="#ffffff" />
+        <PlushMaterial color={PINK} bumpMap={getBump('cream')} bumpScale={2.2} roughness={0.55} sheen={0.5} sheenColor="#ffffff" />
       </mesh>
       <mesh position={[0, TOP_TIER_TOP - 0.02, 0]} geometry={shared.cap} material={shared.icing} />
-      {drips.map((d, i) => (
-        <mesh key={i} position={d.pos} scale={[1, d.len / DRIP_LENGTH, 1]} geometry={shared.dripGeo} material={shared.icing} />
-      ))}
-      {berries.map((p, i) => (
-        <group key={i} position={p}>
-          <mesh geometry={shared.dollop} material={shared.icing} position={[0, -0.09, 0]} scale={[0.17, 0.12, 0.17]} />
-          <group position={[0, 0.1, 0]} rotation={[Math.sin(i * 2.1) * 0.25, i, Math.cos(i * 1.7) * 0.25]}>
-            <mesh geometry={shared.strawberry} material={shared.berry} rotation={[Math.PI, 0, 0]} scale={0.125} />
-            <mesh geometry={getSepals()} material={shared.green} position={[0, 0.15, 0]} scale={0.55} />
-          </group>
-        </group>
-      ))}
+      <mesh geometry={shared.drips} material={shared.icing} />
+      <mesh geometry={shared.berries.cream} material={shared.icing} />
+      <mesh geometry={shared.berries.fruit} material={shared.berry} />
+      <mesh geometry={shared.berries.leaves} material={shared.green} />
 
       <SatinBow position={[0, 1.2, 1.68]} rotation={[-0.08, 0, 0]} scale={0.72} />
 
-      {PLATE_FLOWERS.map((f, i) => (
-        <group key={`l${i}`} position={[Math.cos(f.angle + 0.2) * 1.9, 0.15, Math.sin(f.angle + 0.2) * 1.9]} rotation={[0, Math.PI / 2 - f.angle, 0]}>
-          <mesh geometry={getLeaf()} material={shared.green} rotation={[1.2, 0, 0]} scale={[0.17, 0.42, 0.42]} />
-        </group>
-      ))}
+      <mesh geometry={shared.leaves} material={shared.green} />
       {PLATE_FLOWERS.map((f, i) =>
         f.kind === 'rose' ? (
           <RoseHead key={i} color={f.color} position={f.position} rotation={f.rotation} scale={0.75} />

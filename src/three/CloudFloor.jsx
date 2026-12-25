@@ -1,14 +1,14 @@
 import { useLayoutEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import { LOW_POWER, unitSphere } from './shared.js'
+import { LITE, LOW_POWER, unitSphere } from './shared.js'
 import { getPuffTexture, random } from './textures.js'
 
 const NO_CAST = { cast: false }
 
 // A ball of cotton: round lumps pressed into a sphere.
 function cottonGeometry() {
-  let g = new THREE.IcosahedronGeometry(1, LOW_POWER ? 9 : 14)
+  let g = new THREE.IcosahedronGeometry(1, LITE ? 5 : LOW_POWER ? 9 : 14)
   g.deleteAttribute('uv')
   g.deleteAttribute('normal')
   g = mergeVertices(g, 1e-4)

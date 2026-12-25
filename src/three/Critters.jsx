@@ -5,7 +5,7 @@ import * as THREE from 'three'
 import Fur from './Fur.jsx'
 import { SatinBow } from './SatinBow.jsx'
 import { getHeartGeometry } from './heartGeometry.js'
-import { getMaterial, unitCone, unitCylinder, unitSphere } from './shared.js'
+import { getMaterial, plushMaterial, unitCone, unitCylinder, unitSphere } from './shared.js'
 
 const { damp } = THREE.MathUtils
 
@@ -229,7 +229,7 @@ function HeartBalloon({ onDone }) {
   const start = useRef(null)
   const finished = useRef(false)
   const material = useMemo(
-    () => new THREE.MeshPhysicalMaterial({ color: '#ff6f91', roughness: 0.25, clearcoat: 1, transparent: true }),
+    () => plushMaterial({ color: '#ff6f91', roughness: 0.25, clearcoat: 1, transparent: true }),
     [],
   )
   const string = getMaterial('#ffffff', { roughness: 0.6 })

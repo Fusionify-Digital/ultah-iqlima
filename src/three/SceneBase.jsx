@@ -1,8 +1,8 @@
-import { useLayoutEffect, useMemo } from 'react'
+import { useLayoutEffect, useMemo, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { Environment, Lightformer } from '@react-three/drei'
 import * as THREE from 'three'
-import { LOW_POWER, REDUCED_MOTION } from './shared.js'
+import { LITE, LOW_POWER, REDUCED_MOTION } from './shared.js'
 
 const { damp } = THREE.MathUtils
 
@@ -13,13 +13,30 @@ const { damp } = THREE.MathUtils
 export const canvasProps = {
   gl: { toneMapping: THREE.NeutralToneMapping, toneMappingExposure: 1.14 },
   shadows: 'percentage',
-  dpr: LOW_POWER ? [1, 1.5] : [1, 1.75],
+  dpr: LITE ? [1, 1.25] : LOW_POWER ? [1, 1.5] : [1, 1.75],
   resize: { offsetSize: true },
+}
+
+const SHADOW_SIZE = LITE ? [512, 512] : [1024, 1024]
+
+// Light devices redraw shadows on every third frame only.
+function ThriftyShadows() {
+  const gl = useThree((s) => s.gl)
+  const frame = useRef(0)
+  useLayoutEffect(() => {
+    gl.shadowMap.autoUpdate = false
+    gl.shadowMap.needsUpdate = true
+  }, [gl])
+  useFrame(() => {
+    if (frame.current++ % 3 === 0) gl.shadowMap.needsUpdate = true
+  })
+  return null
 }
 
 export function SceneLights() {
   return (
     <>
+      {LITE && <ThriftyShadows />}
       <fog attach="fog" args={['#ffeaf1', 12, 28]} />
       <hemisphereLight args={['#ffffff', '#ffdfe8', 1.75]} />
       <directionalLight
@@ -27,7 +44,7 @@ export function SceneLights() {
         position={[3.5, 7, 5]}
         intensity={2.15}
         color="#fff1e6"
-        shadow-mapSize={[1024, 1024]}
+        shadow-mapSize={SHADOW_SIZE}
         shadow-radius={5}
         shadow-bias={-0.0004}
         shadow-normalBias={0.03}
@@ -37,7 +54,7 @@ export function SceneLights() {
       {/* Rim light from behind, so fur and petals glow at the edges. */}
       <directionalLight position={[-3, 4, -6]} intensity={1.3} color="#ffd9e6" />
       <directionalLight position={[-5, 3, 2]} intensity={0.45} color="#e9dcff" />
-      <Environment resolution={256}>
+      <Environment resolution={LITE ? 128 : 256}>
         <Lightformer form="rect" intensity={2.4} position={[0, 5, -6]} scale={[10, 4, 1]} color="#ffffff" />
         <Lightformer form="circle" intensity={2.6} position={[-6, 1, 2]} scale={3} color="#ffc2d1" />
         <Lightformer form="rect" intensity={1.8} position={[6, 2, 2]} scale={[3, 7, 1]} color="#fff4ea" />

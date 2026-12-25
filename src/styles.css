@@ -1180,3 +1180,16 @@ button {
     animation: none;
   }
 }
+
+/* Devices with little memory: blur is costly to draw, so use plain soft surfaces instead. */
+.is-lite *,
+.is-lite *::before,
+.is-lite *::after {
+  backdrop-filter: none !important;
+}
+
+.is-lite .sky__cloud {
+  filter: none;
+  opacity: 0.45;
+  animation: none;
+}

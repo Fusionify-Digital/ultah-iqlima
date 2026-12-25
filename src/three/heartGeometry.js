@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { LITE } from '../device.js'
 
 let cached = null
 
@@ -17,10 +18,10 @@ export function getHeartGeometry() {
   const geometry = new THREE.ExtrudeGeometry(s, {
     depth: 0.06,
     bevelEnabled: true,
-    bevelSegments: 12,
+    bevelSegments: LITE ? 5 : 12,
     bevelSize: 0.13,
     bevelThickness: 0.2,
-    curveSegments: 24,
+    curveSegments: LITE ? 10 : 24,
   })
   geometry.center()
   geometry.rotateZ(Math.PI)

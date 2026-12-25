@@ -1,6 +1,10 @@
 import { Component, useCallback, useEffect, useRef, useState } from 'react'
 import { PerformanceMonitor } from '@react-three/drei'
 import { Canvas, useThree } from '@react-three/fiber'
+import { LITE } from '../device.js'
+
+// Lowest sharpness allowed when a device struggles to keep up.
+const MIN_DPR = LITE ? 0.8 : 1
 
 let supported = null
 
@@ -100,7 +104,7 @@ function ResilientCanvas({ onFail, fallback, children, dpr = [1, 2], ...props })
         )
       }}
     >
-      <PerformanceMonitor bounds={() => [50, 60]} onDecline={() => setSharpness((s) => Math.max(1, Math.min(s, window.devicePixelRatio) - 0.25))} />
+      <PerformanceMonitor bounds={() => [50, 60]} onDecline={() => setSharpness((s) => Math.max(MIN_DPR, Math.min(s, window.devicePixelRatio) - 0.25))} />
       {children}
       <Warmup onReady={show} />
     </Canvas>

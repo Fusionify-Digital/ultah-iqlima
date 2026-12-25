@@ -2,11 +2,13 @@ import { useLayoutEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { getHeartGeometry } from './heartGeometry.js'
-import { AMBIENT_SPEED } from './shared.js'
+import PlushMaterial from './PlushMaterial.jsx'
+import { AMBIENT_SPEED, LITE } from './shared.js'
 
 const PALETTE = ['#ffa9c4', '#ffc9da', '#ffffff', '#e6d8ff', '#ffdcc9']
 
-export default function FloatingHearts({ count = 20, width = 14, height = 10, depth = 6, z = -3, speed = 1 }) {
+export default function FloatingHearts({ count: wanted = 20, width = 14, height = 10, depth = 6, z = -3, speed = 1 }) {
+  const count = LITE ? Math.ceil(wanted / 2) : wanted
   const ref = useRef()
   const geometry = useMemo(getHeartGeometry, [])
   const dummy = useMemo(() => new THREE.Object3D(), [])
@@ -51,7 +53,7 @@ export default function FloatingHearts({ count = 20, width = 14, height = 10, de
 
   return (
     <instancedMesh ref={ref} args={[geometry, undefined, count]}>
-      <meshPhysicalMaterial roughness={0.45} clearcoat={0.4} clearcoatRoughness={0.4} />
+      <PlushMaterial roughness={0.45} clearcoat={0.4} clearcoatRoughness={0.4} />
     </instancedMesh>
   )
 }

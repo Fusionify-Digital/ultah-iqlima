@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
+import { LITE } from '../device.js'
 
 const cache = new Map()
 
@@ -14,7 +15,7 @@ const clamp01 = (x) => Math.min(1, Math.max(0, x))
 
 // Unit-sized petal (1 x 1) whose base sits at the origin and faces +z.
 // `cup` curls the side edges inward, `curl` bends the tip outward, `ruffle` waves the rim.
-function bentPetal({ profile, cup, curl, ruffle = 0, seed = 0, power = 2, columns = 10, rows = 12 }) {
+function bentPetal({ profile, cup, curl, ruffle = 0, seed = 0, power = 2, columns = LITE ? 6 : 10, rows = LITE ? 8 : 12 }) {
   const g = new THREE.PlaneGeometry(1, 1, columns, rows)
   g.translate(0, 0.5, 0)
   const pos = g.attributes.position
@@ -46,7 +47,7 @@ const ROSE_PETALS = 27
 
 // One petal wrapped around the flower's axis. f = 0 is the tight heart, f = 1 the open outer row.
 function roseWrap(f, angle, seed) {
-  const N = 14
+  const N = LITE ? 8 : 14
   const g = new THREE.PlaneGeometry(1, 1, N, N)
   const pos = g.attributes.position
   const colors = new Float32Array(pos.count * 3)
@@ -117,8 +118,8 @@ export function getLily() {
           power: 2.6,
           ruffle: 0.075,
           seed: i * 2.1,
-          columns: 12,
-          rows: 18,
+          columns: LITE ? 6 : 12,
+          rows: LITE ? 10 : 18,
           profile: (t) => Math.pow(Math.sin(Math.PI * (0.07 + 0.92 * t)), 0.75),
         })
         return place(petal, {

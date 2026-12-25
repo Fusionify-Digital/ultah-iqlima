@@ -1,8 +1,8 @@
 import * as THREE from 'three'
-import { LOW_POWER } from './shared.js'
+import { LITE, LOW_POWER } from './shared.js'
 
 // Plush fur drawn as thin shells: each layer sits a little further out and keeps fewer hairs.
-const SHELLS = LOW_POWER ? 9 : 16
+const SHELLS = LITE ? 5 : LOW_POWER ? 9 : 16
 const materials = new Map()
 
 const vertexHead = /* glsl */ `

@@ -1,5 +1,8 @@
 import * as THREE from 'three'
+import { LITE } from '../device.js'
 import { getBump } from './textures.js'
+
+export { LITE }
 
 export const LOW_POWER =
   typeof window !== 'undefined' && window.matchMedia('(pointer: coarse), (max-width: 768px)').matches
@@ -9,6 +12,14 @@ export const REDUCED_MOTION =
 
 // Ambient drift (petals, hearts) slows right down for people who prefer less motion.
 export const AMBIENT_SPEED = REDUCED_MOTION ? 0.2 : 1
+
+// Drops the costly surface effects from a set of material options.
+export function simpler({ sheen, sheenColor, sheenRoughness, clearcoat, clearcoatRoughness, bumpMap, bumpScale, ...rest }) {
+  return rest
+}
+
+export const plushMaterial = (options) =>
+  LITE ? new THREE.MeshStandardMaterial(simpler(options)) : new THREE.MeshPhysicalMaterial(options)
 
 const materials = new Map()
 
@@ -31,8 +42,8 @@ export function getMaterial(color, options = {}) {
 
   if (!materials.has(key)) {
     const base = { color, roughness, metalness, side, vertexColors }
-    if (bump) Object.assign(base, { bumpMap: getBump(bump), bumpScale })
-    const physical = sheen > 0 || clearcoat > 0
+    if (bump && !LITE) Object.assign(base, { bumpMap: getBump(bump), bumpScale })
+    const physical = !LITE && (sheen > 0 || clearcoat > 0)
     materials.set(
       key,
       physical
@@ -43,7 +54,7 @@ export function getMaterial(color, options = {}) {
   return materials.get(key)
 }
 
-export const unitSphere = new THREE.SphereGeometry(1, 32, 24)
+export const unitSphere = LITE ? new THREE.SphereGeometry(1, 20, 14) : new THREE.SphereGeometry(1, 32, 24)
 export const unitCylinder = new THREE.CylinderGeometry(1, 1, 1, 12)
 export const unitCone = new THREE.ConeGeometry(1, 1, 24)
 

@@ -1,12 +1,35 @@
 import { useMemo } from 'react'
 import * as THREE from 'three'
 import { getLeaf, getLily, getRose, getSepals } from './flowerGeometry.js'
+import { mergeParts } from './mergeParts.js'
 import { SatinBow } from './SatinBow.jsx'
-import { getMaterial, unitCylinder, unitSphere } from './shared.js'
+import { getMaterial, plushMaterial, unitCylinder, unitSphere } from './shared.js'
 import { getLilyTexture } from './textures.js'
 
 const DOUBLE = { side: THREE.DoubleSide }
 const GREEN = '#7dab6c'
+
+// Small still pieces, baked once and shared by every flower.
+const baked = new Map()
+function bake(key, parts) {
+  if (!baked.has(key)) baked.set(key, mergeParts(parts()))
+  return baked.get(key)
+}
+
+const roseGreens = () => [{ geometry: getSepals() }, { geometry: unitSphere, position: [0, -0.09, 0], scale: 0.06 }]
+
+const lilyHeart = () => [
+  ...Array.from({ length: 6 }, (_, i) => {
+    const inside = [{ rotation: [0, (i / 6) * Math.PI * 2 + Math.PI / 6, 0] }, { rotation: [0.34 + (i % 3) * 0.05, 0, 0] }]
+    return [
+      { geometry: unitCylinder, color: '#e3edb4', inside, position: [0, 0.16, 0], scale: [0.005, 0.32, 0.005] },
+      { geometry: unitSphere, color: '#b5602c', inside, position: [0, 0.32, 0], rotation: [0, i, 0.2], scale: [0.036, 0.012, 0.012] },
+    ]
+  }).flat(),
+  { geometry: unitCylinder, color: '#cfe08f', position: [0, 0.19, 0], scale: [0.008, 0.38, 0.008] },
+  { geometry: unitSphere, color: '#cfe08f', position: [0, 0.38, 0], scale: [0.022, 0.014, 0.022] },
+  { geometry: unitSphere, color: GREEN, position: [0, -0.02, 0], scale: [0.045, 0.06, 0.045] },
+]
 
 export function RoseHead({ color = '#ff7096', ...props }) {
   const petal = getMaterial(color, { ...DOUBLE, roughness: 0.62, vertexColors: true, sheen: 0.7, sheenColor: '#ffffff', sheenRoughness: 0.4 })
@@ -14,8 +37,7 @@ export function RoseHead({ color = '#ff7096', ...props }) {
   return (
     <group {...props}>
       <mesh geometry={getRose()} material={petal} />
-      <mesh geometry={getSepals()} material={green} />
-      <mesh geometry={unitSphere} material={green} position={[0, -0.09, 0]} scale={[0.06, 0.06, 0.06]} />
+      <mesh geometry={bake('rose', roseGreens)} material={green} />
     </group>
   )
 }
@@ -23,31 +45,17 @@ export function RoseHead({ color = '#ff7096', ...props }) {
 const lilyMaterials = new Map()
 function getLilyMaterial(tint) {
   if (!lilyMaterials.has(tint)) {
-    const material = new THREE.MeshPhysicalMaterial({ ...DOUBLE, map: getLilyTexture(tint), roughness: 0.5, sheen: 0.6, sheenColor: '#ffffff', sheenRoughness: 0.4 })
+    const material = plushMaterial({ ...DOUBLE, map: getLilyTexture(tint), roughness: 0.5, sheen: 0.6, sheenColor: '#ffffff', sheenRoughness: 0.4 })
     lilyMaterials.set(tint, material)
   }
   return lilyMaterials.get(tint)
 }
 
 export function LilyHead({ tint = 'pink', ...props }) {
-  const filament = getMaterial('#e3edb4')
-  const anther = getMaterial('#b5602c', { roughness: 0.9 })
-  const pistil = getMaterial('#cfe08f')
-  const green = getMaterial(GREEN, { roughness: 0.6 })
   return (
     <group {...props}>
       <mesh geometry={getLily()} material={getLilyMaterial(tint)} />
-      {Array.from({ length: 6 }, (_, i) => (
-        <group key={i} rotation={[0, (i / 6) * Math.PI * 2 + Math.PI / 6, 0]}>
-          <group rotation={[0.34 + (i % 3) * 0.05, 0, 0]}>
-            <mesh geometry={unitCylinder} material={filament} position={[0, 0.16, 0]} scale={[0.005, 0.32, 0.005]} />
-            <mesh geometry={unitSphere} material={anther} position={[0, 0.32, 0]} rotation={[0, i, 0.2]} scale={[0.036, 0.012, 0.012]} />
-          </group>
-        </group>
-      ))}
-      <mesh geometry={unitCylinder} material={pistil} position={[0, 0.19, 0]} scale={[0.008, 0.38, 0.008]} />
-      <mesh geometry={unitSphere} material={pistil} position={[0, 0.38, 0]} scale={[0.022, 0.014, 0.022]} />
-      <mesh geometry={unitSphere} material={green} position={[0, -0.02, 0]} scale={[0.045, 0.06, 0.045]} />
+      <mesh geometry={bake('lily', lilyHeart)} material={getMaterial('#ffffff', { roughness: 0.6, vertexColors: true })} />
     </group>
   )
 }
@@ -59,6 +67,10 @@ const BREATH = Array.from({ length: 16 }, (_, i) => {
   return [Math.cos(a) * r, 0.2 + ((i * 5) % 7) * 0.035, Math.sin(a) * r]
 })
 
+const posyLeaves = () =>
+  POSY_LEAVES.map((a) => ({ geometry: getLeaf(), inside: [{ rotation: [0, a, 0] }], position: [0, 0, 0.12], rotation: [1.15, 0, 0], scale: [0.17, 0.46, 0.46] }))
+const posyBreath = () => BREATH.map((position, i) => ({ geometry: unitSphere, position, scale: 0.022 + (i % 3) * 0.006 }))
+
 // A little cluster of roses and a lily, for dressing the scenery.
 export function Posy({ mirror = false, ...props }) {
   const leaf = getMaterial(GREEN, { ...DOUBLE, roughness: 0.55 })
@@ -69,14 +81,8 @@ export function Posy({ mirror = false, ...props }) {
       <RoseHead color="#ff9dba" position={[-0.2 * m, 0.1, 0.16]} rotation={[0.5, 0, 0.35 * m]} scale={0.82} />
       <RoseHead color="#fff4f6" position={[0.24 * m, 0.08, 0.14]} rotation={[0.55, 1, -0.4 * m]} scale={0.7} />
       <LilyHead tint="pink" position={[0.02 * m, 0.16, -0.16]} rotation={[0.35, 0.3, 0.1 * m]} scale={0.82} />
-      {POSY_LEAVES.map((a) => (
-        <group key={a} rotation={[0, a, 0]}>
-          <mesh geometry={getLeaf()} material={leaf} position={[0, 0, 0.12]} rotation={[1.15, 0, 0]} scale={[0.17, 0.46, 0.46]} />
-        </group>
-      ))}
-      {BREATH.map((p, i) => (
-        <mesh key={i} geometry={unitSphere} material={breath} position={p} scale={0.022 + (i % 3) * 0.006} />
-      ))}
+      <mesh geometry={bake('posy-leaves', posyLeaves)} material={leaf} />
+      <mesh geometry={bake('posy-breath', posyBreath)} material={breath} />
     </group>
   )
 }
@@ -95,6 +101,15 @@ const BOUQUET = [
   { type: 'rose', color: '#ffb0c8', head: [-0.46, 0.88, 0.28] },
   { type: 'rose', color: '#fff4f6', head: [0.0, 0.9, 0.52] },
 ]
+
+const bouquetLeaves = () =>
+  [0, 1, 2, 3, 4, 5].map((i) => ({
+    geometry: getLeaf(),
+    inside: [{ rotation: [0, (i / 6) * Math.PI * 2 + 0.3, 0] }],
+    position: [0, 0.72, 0.18],
+    rotation: [0.75, 0, 0],
+    scale: [0.16, 0.42, 0.42],
+  }))
 
 export function Bouquet(props) {
   const stems = useMemo(
@@ -128,11 +143,7 @@ export function Bouquet(props) {
           </group>
         </group>
       ))}
-      {[0, 1, 2, 3, 4, 5].map((i) => (
-        <group key={i} rotation={[0, (i / 6) * Math.PI * 2 + 0.3, 0]}>
-          <mesh geometry={getLeaf()} material={leaf} position={[0, 0.72, 0.18]} rotation={[0.75, 0, 0]} scale={[0.16, 0.42, 0.42]} />
-        </group>
-      ))}
+      <mesh geometry={bake('bouquet-leaves', bouquetLeaves)} material={leaf} />
       <mesh position={[0, 0.42, 0]} material={paper}>
         <cylinderGeometry args={[0.6, 0.1, 0.86, 40, 1, true]} />
       </mesh>

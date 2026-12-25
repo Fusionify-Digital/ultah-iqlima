@@ -3,6 +3,7 @@ import { useFrame } from '@react-three/fiber'
 import { RoundedBox, Sparkles, useCursor } from '@react-three/drei'
 import * as THREE from 'three'
 import { Bouquet } from './Flowers.jsx'
+import PlushMaterial from './PlushMaterial.jsx'
 import { SatinBow } from './SatinBow.jsx'
 import { getBoxWalls, getTissue } from './openBox.js'
 import { getMaterial, springStep } from './shared.js'
@@ -131,7 +132,7 @@ export default function GiftBox({ opened, onOpen }) {
     >
       <group ref={body}>
         <mesh geometry={getBoxWalls()}>
-          <meshPhysicalMaterial map={getWrappingPaper('#ffa9c4', '#ffd3e0')} bumpMap={getBump('grain')} bumpScale={0.25} roughness={0.5} sheen={0.5} sheenColor="#ffffff" sheenRoughness={0.5} />
+          <PlushMaterial map={getWrappingPaper('#ffa9c4', '#ffd3e0')} bumpMap={getBump('grain')} bumpScale={0.25} roughness={0.5} sheen={0.5} sheenColor="#ffffff" sheenRoughness={0.5} />
         </mesh>
         <mesh geometry={getTissue()} material={getMaterial('#fff4f8', { side: THREE.DoubleSide, roughness: 0.75, sheen: 0.6, sheenColor: '#ffd6e4' })} />
         {[0, 1, 2, 3].map((i) => (
@@ -155,7 +156,7 @@ export default function GiftBox({ opened, onOpen }) {
 
       <group ref={lid} position={[0, 0.825, 0]}>
         <RoundedBox args={[1.78, 0.4, 1.78]} radius={0.17} smoothness={8}>
-          <meshPhysicalMaterial map={getWrappingPaper('#ffbfd3', '#ffe3ec')} bumpMap={getBump('grain')} bumpScale={0.25} roughness={0.5} sheen={0.5} sheenColor="#ffffff" sheenRoughness={0.5} />
+          <PlushMaterial map={getWrappingPaper('#ffbfd3', '#ffe3ec')} bumpMap={getBump('grain')} bumpScale={0.25} roughness={0.5} sheen={0.5} sheenColor="#ffffff" sheenRoughness={0.5} />
         </RoundedBox>
         <Ribbon size={[0.34, 0.42, 1.82]} radius={0.17} />
         <Ribbon size={[1.82, 0.42, 0.34]} radius={0.17} />
